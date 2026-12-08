@@ -1,8 +1,4 @@
 # Conservation rank related API endpoints
-from re import L
-
-from geojson_pydantic import MultiPolygon
-
 from backend.core.exception_handler import TaxonNotFoundError
 from backend.data_util.taxa_data import taxon_exists
 from backend.db.queries.taxa import get_taxon_rank
