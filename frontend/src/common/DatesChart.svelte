@@ -25,7 +25,7 @@
     );
 
     type DatesChartProps = {
-        data: ChartDataset<'line', Record<string, number>[]>[];
+        data: ChartDataset<'line', { x: string; y: number }[]>[];
         title: string;
         legendPosition: 'bottom' | 'top' | 'right' | 'left';
         chartID: string;
@@ -38,7 +38,7 @@
 
     let chartEl: HTMLCanvasElement;
     let chartInstance:
-        | Chart<'line', Record<string, number>[], string>
+        | Chart<'line', { x: string; y: number }[], string>
         | undefined;
 
     $effect(() => {
@@ -46,12 +46,12 @@
 
         chartInstance?.destroy();
 
-        chartInstance = new Chart<'line', Record<string, number>[], string>(
+        chartInstance = new Chart<'line', { x: string; y: number }[], string>(
             chartEl,
             {
                 type: 'line',
                 data: {
-                    datasets: data,
+                    datasets: $state.snapshot(data) as typeof data,
                 },
                 options: {
                     responsive: true,

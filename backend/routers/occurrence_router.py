@@ -12,10 +12,10 @@ from backend.db.schema.gbif_dataset_metadata import GBIF_DATASET_META
 from backend.db.schema.gbif_observations import GBIF_OBSERVATIONS_TABLE
 from fastapi import APIRouter, Query, Request, HTTPException, Response
 from backend.data_util.execute_psql_query import execute_psql_query
-from psycopg import sql, rows
+from psycopg import sql
 from backend.db.queries.occurrence import create_occurrence_filter_sql, create_occurrence_taxon_filter
 from backend.jobs.tasks.tiles_cache_tasks import cull_tile_cache
-from backend.models.api import SingleTaxonObsRequestParams
+from backend.models.api import DatasetCount, DatasetInfo, MonthlyCount, ObsCoreFilters, ObservationDate, SingleTaxonID, SingleTaxonObsRequestParams
 from backend.core.logging import api_logger
 from backend.models.occurrence import OccurrenceFilters
 
@@ -23,53 +23,41 @@ from backend.models.occurrence import OccurrenceFilters
 occurrence_router = APIRouter()
 
 
-@occurrence_router.get('/get_datasets')
-async def get_datasets(request: Request) -> dict[str, Sequence[rows.DictRow]]:
+@occurrence_router.get('/get_datasources', response_model=list[DatasetInfo])
+async def get_datasources(request: Request) -> list[DatasetInfo]:
     """
     Get list of ALL datasets found in gbif_dataset_meta table
     """
 
-    try:
-        query = sql.SQL("""
-            SELECT * FROM {dataset_table}
-        """).format(dataset_table=sql.Identifier(GBIF_DATASET_META.name))
+    query = sql.SQL("""
+        SELECT * FROM {dataset_table}
+    """).format(dataset_table=sql.Identifier(GBIF_DATASET_META.name))
 
-        async with request.app.state.db_pool.connection() as conn:
-            result = await execute_psql_query(conn, query, fetch='all', dict_cursor=True)
+    async with request.app.state.db_pool.connection() as conn:
+        result = await execute_psql_query(conn, query, fetch='all', dict_cursor=True)
 
-            if result is None:
-                raise HTTPException(
-                    status_code=404, detail='Dataset information not retrieved')
+    if not result:
+        raise HTTPException(
+            404, 'No datasets found in datasets table! Have you run setup/fill_dataset_table?')
 
-            if len(result) == 0:
-                raise HTTPException(
-                    404, 'No datasets found in datasets table! Have you run setup/fill_dataset_table?')
-
-            return {
-                'datasets': result
-            }
-
-    except HTTPException:
-        raise
-
-    except Exception as e:
-        api_logger.exception(e)
-        raise HTTPException(status_code=500, detail=str(e))
+    return [DatasetInfo(**d) for d in result]
 
 
-@occurrence_router.post('/get_dataset_counts')
-async def get_dataset_counts(params: SingleTaxonObsRequestParams, request: Request) -> dict[str, int] | None:
+class DatasetCountParams(SingleTaxonID, ObsCoreFilters):
+    pass
+
+
+@occurrence_router.post('/get_dataset_counts', response_model=list[DatasetCount])
+async def get_dataset_counts(params: DatasetCountParams, request: Request) -> list[DatasetCount] | None:
     """
     Get observation counts for each dataset represented in filtered observation data
 
     Args:
-        params (SingleTaxonObsRequestParams): Params for filtering observation data
+        params (DatasetCountParams): Params for filtering observation data
         request (fastapi.Request): FastAPI request object
 
     Returns:
-        dict[str, int] | None: Mapping of dataset_key to observation count, ordered by count descending. 
-        Returns None if no results are found.
-
+        list[DatasetCount]: Array of {dataset_key: str, count: int} for each involved dataset. 
     """
 
     try:
@@ -88,7 +76,6 @@ async def get_dataset_counts(params: SingleTaxonObsRequestParams, request: Reque
                 date_end=params.date_end,
                 regions=params.regions,
                 coord_uncertainty=params.coord_uncertainty
-                # Don't include datasets
             )
 
             taxon_filter = create_occurrence_taxon_filter(
@@ -125,12 +112,7 @@ async def get_dataset_counts(params: SingleTaxonObsRequestParams, request: Reque
             )
 
             result = await execute_psql_query(conn, query, fetch='all', dict_cursor=True)
-            if result:
-                institution_counts = {
-                    item['dataset_key']: item['count'] for item in result}
-                return institution_counts
-            else:
-                return None
+            return [DatasetCount(**row) for row in result or []]
 
     except TaxonNotFoundError as e:
         api_logger.exception(e)
@@ -141,8 +123,8 @@ async def get_dataset_counts(params: SingleTaxonObsRequestParams, request: Reque
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@occurrence_router.post('/get_observation_dates')
-async def get_observation_dates(params: SingleTaxonObsRequestParams, request: Request) -> dict[str, date | None] | None:
+@occurrence_router.post('/get_observation_dates', response_model=ObservationDate | None)
+async def get_observation_dates(params: SingleTaxonObsRequestParams, request: Request) -> ObservationDate | None:
     """
     Get min/max dates represented in filtered observation data for single taxon
 
@@ -188,11 +170,9 @@ async def get_observation_dates(params: SingleTaxonObsRequestParams, request: Re
 
             result = await execute_psql_query(
                 conn, query, fetch='one', dict_cursor=True)
-            if result:
-                return result
-            else:
+            if not result or result['min_date'] is None or result['max_date'] is None:
                 return None
-
+            return ObservationDate(**result)
     except TaxonNotFoundError as e:
         api_logger.exception(e)
         raise HTTPException(status_code=404, detail=str(e))
@@ -202,8 +182,8 @@ async def get_observation_dates(params: SingleTaxonObsRequestParams, request: Re
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@occurrence_router.post('/get_date_counts')
-async def get_date_counts(params: SingleTaxonObsRequestParams, request: Request) -> dict[str, int] | None:
+@occurrence_router.post('/get_date_counts', response_model=list[MonthlyCount])
+async def get_date_counts(params: SingleTaxonObsRequestParams, request: Request) -> list[MonthlyCount]:
     try:
         async with request.app.state.db_pool.connection() as conn:
             if params.taxon_id and not await taxon_exists(conn, params.taxon_id):
@@ -243,8 +223,8 @@ async def get_date_counts(params: SingleTaxonObsRequestParams, request: Request)
                     FROM filtered
                 )
                 SELECT
-                    TO_CHAR(months.month_date, 'YYYY-MM-15') AS agg_event_date,
-                    COALESCE(counts.observation_count, 0) AS observation_count
+                    TO_CHAR(months.month_date, 'YYYY-MM-15') AS event_date,
+                    COALESCE(counts.observation_count, 0) AS count
                 FROM bounds
                 CROSS JOIN LATERAL generate_series(
                     bounds.min_month,
@@ -260,9 +240,7 @@ async def get_date_counts(params: SingleTaxonObsRequestParams, request: Request)
             result = await execute_psql_query(
                 conn, date_query, fetch='all', dict_cursor=True)
 
-            result = {row['agg_event_date']: row['observation_count']
-                      for row in result} if result else None
-            return result
+            return [MonthlyCount(**row) for row in result or []]
     except Exception as e:
         api_logger.exception(e)
         raise HTTPException(status_code=500, detail=str(e))

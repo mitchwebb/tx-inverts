@@ -21,7 +21,6 @@ class OccurrenceFilters(BaseModel):
     ] | None = None
     include_inat: bool | None = True
     datasets: list[str] | None = None
-    include_invasives: bool | None = False
     date_start: date | str | None = None
     date_end: date | str | None = None
     regions: list[str] | None = None

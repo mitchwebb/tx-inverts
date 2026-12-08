@@ -1,35 +1,4 @@
-export type TaxonomicRank =
-    | 'kingdom'
-    | 'phylum'
-    | 'subphylum'
-    | 'superclass'
-    | 'class'
-    | 'subclass'
-    | 'infraclass'
-    | 'subterclass'
-    | 'superorder'
-    | 'order'
-    | 'suborder'
-    | 'infraorder'
-    | 'parvorder'
-    | 'nanorder'
-    | 'series zoology'
-    | 'section zoology'
-    | 'subsection zoology'
-    | 'superfamily'
-    | 'epifamily'
-    | 'family'
-    | 'subfamily'
-    | 'supertribe'
-    | 'tribe'
-    | 'subtribe'
-    | 'infratribe'
-    | 'genus'
-    | 'subgenus'
-    | 'species'
-    | 'subspecies'
-    | 'variety'
-    | 'form';
+import type { TaxonomicRank } from './api';
 
 export const RANK_ORDER: TaxonomicRank[] = [
     'kingdom',

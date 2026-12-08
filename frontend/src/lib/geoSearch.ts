@@ -4,6 +4,7 @@ import type {
     RawCountySuggestion,
     RawParkSuggestion,
 } from '../types/api';
+import { api } from './client';
 
 /**
  * Helper to map raw county suggestion results into useable CountySuggestion objects
@@ -14,7 +15,7 @@ export function parseCounties(json: RawCountySuggestion[]): CountySuggestion[] {
     return json.map((suggestion) => {
         return {
             id: suggestion.id,
-            name: suggestion.county,
+            name: suggestion.name,
             regionType: 'county',
         };
     });
@@ -29,11 +30,36 @@ export function parseParks(json: RawParkSuggestion[]): ParkSuggestion[] {
     return json.map((result: RawParkSuggestion) => {
         return {
             id: result.id,
-            name: result.prop_name,
-            altPropName: result.alt_prop_name,
-            propClass: result.prop_class,
+            name: result.propName,
+            propName: result.propName,
+            altPropName: result.altPropName,
+            propClass: result.propClass,
             owner: result.owner,
             regionType: 'park',
         };
     });
+}
+
+export async function searchCounties(
+    term: string,
+    signal: AbortSignal
+): Promise<CountySuggestion[]> {
+    const { data, error } = await api.GET('/region/search_counties', {
+        params: { query: { search_term: term } },
+        signal,
+    });
+    if (error) throw error;
+    return parseCounties(data);
+}
+
+export async function searchParks(
+    term: string,
+    signal: AbortSignal
+): Promise<ParkSuggestion[]> {
+    const { data, error } = await api.GET('/region/search_parks', {
+        params: { query: { search_term: term } },
+        signal,
+    });
+    if (error) throw error;
+    return parseParks(data);
 }

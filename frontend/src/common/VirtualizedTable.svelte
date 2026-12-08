@@ -196,11 +196,13 @@
         // Determine max width for each column
         for (let i = 0; i < colCount; i++) {
             let w = 0;
-            if (headerCells[i]) {
-                w = Math.max(w, headerCells[i].getBoundingClientRect().width);
+            const headerCell = headerCells[i];
+            const rowCell = rowCells[i];
+            if (headerCell) {
+                w = Math.max(w, headerCell.getBoundingClientRect().width);
             }
-            if (rowCells[i]) {
-                w = Math.max(w, rowCells[i].getBoundingClientRect().width);
+            if (rowCell) {
+                w = Math.max(w, rowCell.getBoundingClientRect().width);
             }
             // Push max width for each column as pixel value
             widths.push(`${w}px`);

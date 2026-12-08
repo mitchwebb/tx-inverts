@@ -9,15 +9,16 @@ from psycopg import AsyncConnection, sql, rows
 from backend.db.queries.occurrence import create_occurrence_filter_sql
 from backend.core.logging import api_logger
 from backend.models.occurrence import OccurrenceFilters
+from backend.models.rankings import NSMetrics
 
 
-def calculate_rank(number_of_occurrences: int, range_extent: int, area_of_occupancy: int | None = None) -> NSRank:
+def calculate_rank(number_of_occurrences: int, range_extent: float, area_of_occupancy: int | None = None) -> NSRank:
     """
         Given the minimum key three values, calculate NatureServe-type rank of a species
 
         args:
             number_of_occurrences (int): Count of occurrences of a species
-            range_extent (int): Range extent of a given species in km2
+            range_extent (float): Range extent of a given species in km2
             area_of_occupancy (int | None): Taxon's AOO in 4km2 bins (optional)
         returns:
             ns_rank (NSRank): The taxon's conservation rank ('1'-'5' or 'u')
@@ -134,7 +135,7 @@ async def calculate_ns_values(
     conn: AsyncConnection,
     filters: OccurrenceFilters,
     compute_occurrences: bool = True
-) -> dict | None:
+) -> NSMetrics:
     """
         Fetch range extent area (km²), number of occurrences,
         total observation count, and area of occupancy bins (4km²)
@@ -202,7 +203,7 @@ async def calculate_ns_values(
                 SELECT DISTINCT(tl.accepted_taxon_key)
                 FROM {taxon_lineage} tl
                 LEFT JOIN {taxa_table} t on t.taxon_id = tl.accepted_taxon_key
-                WHERE 
+                WHERE
                     (
                         ancestor_id = {taxon_id}
                         AND COALESCE(t.us_invasive, false) = false
@@ -210,15 +211,15 @@ async def calculate_ns_values(
                     OR tl.accepted_taxon_key = {taxon_id}
             ),
             filtered_obs AS (
-                SELECT 
-                    {occurrence_table}.geometry_4326, 
+                SELECT
+                    {occurrence_table}.geometry_4326,
                     {occurrence_table}.geometry_5070,
                     round(ST_X({occurrence_table}.geometry_5070) / 2000)::bigint * 100000
                         + round(ST_Y({occurrence_table}.geometry_5070) / 2000)::bigint AS k4,
                     round(ST_X({occurrence_table}.geometry_5070) / 1000)::bigint * 100000
                         + round(ST_Y({occurrence_table}.geometry_5070) / 1000)::bigint AS k1
                 FROM {occurrence_table}
-                JOIN matching_taxa t 
+                JOIN matching_taxa t
                     ON {occurrence_table}.accepted_taxon_key = t.accepted_taxon_key
                 WHERE {occurrence_filter}
             ),
@@ -268,10 +269,14 @@ async def calculate_ns_values(
         )
 
         # Using raw cursor for setting local work mem
-        async with conn.cursor(row_factory=rows.dict_row) as cur:
+        async with conn.cursor(row_factory=rows.class_row(NSMetrics)) as cur:
             await cur.execute("SET LOCAL work_mem = '64MB'")
             await cur.execute(query)
             result = await cur.fetchone()
+            if not result:
+                raise RuntimeError(
+                    "NS metrics query returned no rows"
+                )
             return result
     except Exception as e:
         api_logger.exception(e)

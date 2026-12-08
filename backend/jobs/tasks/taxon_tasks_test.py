@@ -49,7 +49,7 @@ taxa = [
         'taxonomic_status': 'accepted'
     },
     {
-        # invasive species, same family — exercises include_invasives branches
+        # invasive species, same family
         'scientific_name': 'Solenopsis invicta',
         'canonical_name': 'Solenopsis invicta',
         'taxon_id': 9999001,
@@ -104,7 +104,7 @@ occ = [
         'geometry_4326': 'POINT(-97.7431 30.2672)',
     },
     {
-        # invasive taxon — tests include_invasives true/false branches
+        # invasive taxon
         'gbif_id': 6, 'taxon_key': 9999001, 'accepted_taxon_key': 9999001,
         'collection_start_date': '2022-06-01', 'collection_end_date': '2022-06-02',
         'dataset_key': 'dataset-a', 'institution_code': 'TxState',
@@ -169,7 +169,6 @@ class TestUpdateNSRanks:
         for f in captured_filters:
             assert f.taxon_ids == ['42']  # Mock value
             assert f.coord_uncertainty == 1000
-            assert f.include_invasives is False
             assert f.date_start == datetime.date(1800, 1, 1)
         assert {f.include_inat for f in captured_filters} == {True, False}
 
@@ -199,7 +198,7 @@ class TestUpdateNSRanks:
             assert found == {'ns_rank_state', 'ns_rank_state_no_inat'}
 
     @pytest.mark.asyncio
-    async def test_updates_rank_for_specified_taxon(self, setup_gbif_schema, occurrence_filter_data):
+    async def test_updates_rank_for_specified_taxon(self, setup_gbif_schema, tx_bounding_box, occurrence_filter_data):
         conn = occurrence_filter_data
         taxon_id = '5035741'
         await update_ns_ranks(conn, taxon_keys=[taxon_id])
@@ -590,7 +589,7 @@ class TestUpdateBackbone:
         # Keep an eye on the fetch call
         fetch_backbone = mocker.patch(
             "backend.jobs.tasks.taxon_tasks._fetch_backbone",
-            new=mocker.Mock(return_value=('', '', '')),
+            new=mocker.Mock(return_value=('', '', '', '')),
         )
         # Patch to error out of the function early
         mocker.patch(
@@ -637,7 +636,7 @@ class TestUpdateBackbone:
         )
         mocker.patch(
             "backend.jobs.tasks.taxon_tasks._fetch_backbone",
-            new=mocker.Mock(return_value=(str(fp), None, "test-doi")),
+            new=mocker.Mock(return_value=(str(fp), None, 'test-doi', None)),
         )
 
         mocker.patch(

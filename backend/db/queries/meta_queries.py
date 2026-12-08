@@ -15,7 +15,7 @@ OBSERVATIONS_DATASET = 'observations'
 BACKBONE_DATASET = 'backbone'
 
 
-async def store_doi(conn: AsyncConnection, dataset_name: str, doi: str | None):
+async def store_doi(conn: AsyncConnection, dataset_name: str, doi: str | None, checklistbank_key: str | None = None):
     """
     Store a provided DOI associated with a provided dataset_name and 
     current timestamp to the DATA_VERSIONS_TABLE
@@ -23,16 +23,18 @@ async def store_doi(conn: AsyncConnection, dataset_name: str, doi: str | None):
 
     try:
         doi_query = sql.SQL("""
-            INSERT INTO {dataset_versions} (dataset_name, last_updated_at, doi)
-            VALUES ({dataset_name}, CURRENT_TIMESTAMP, {doi})
+            INSERT INTO {dataset_versions} (dataset_name, last_updated_at, doi, checklistbank_key)
+            VALUES ({dataset_name}, CURRENT_TIMESTAMP, {doi}, {checklistbank_key})
             ON CONFLICT (dataset_name) DO UPDATE
             SET
                 doi = EXCLUDED.doi,
+                checklistbank_key = EXCLUDED.checklistbank_key,
                 last_updated_at = EXCLUDED.last_updated_at
         """).format(
             dataset_name=sql.Literal(dataset_name),
             dataset_versions=sql.Identifier(DATA_VERSIONS_TABLE.name),
-            doi=sql.Literal(doi)
+            doi=sql.Literal(doi),
+            checklistbank_key=sql.Literal(checklistbank_key)
         )
 
         await execute_psql_query(conn, doi_query)

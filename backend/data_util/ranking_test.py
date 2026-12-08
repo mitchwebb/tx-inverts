@@ -146,13 +146,14 @@ class TestCalculateNSValues:
 
         assert ns_values
         # Test points calculated to be close to 50km2
-        assert round(ns_values['range_extent_km2']) == 50
-        assert ns_values['number_of_occurrences'] == 4
-        assert ns_values['observation_count'] == 4
+        assert ns_values.range_extent_km2 and round(
+            ns_values.range_extent_km2) == 50
+        assert ns_values.number_of_occurrences == 4
+        assert ns_values.observation_count == 4
         # Two points are close enough together to be merged with 4km2 bins
-        assert ns_values['area_of_occupancy_4km2_bins'] == 3
+        assert ns_values.area_of_occupancy_4km2_bins == 3
         # But not close enough to merge at 1km2
-        assert ns_values['area_of_occupancy_1km2_bins'] == 4
+        assert ns_values.area_of_occupancy_1km2_bins == 4
 
     @pytest.mark.asyncio
     async def test_higher_taxon_values(self, conn, tx_bounding_box, simple_tx_taxa):
@@ -172,13 +173,14 @@ class TestCalculateNSValues:
         )
 
         assert ns_values
-        assert round(ns_values['range_extent_km2']) == 1114
-        assert ns_values['number_of_occurrences'] == 5
-        assert ns_values['observation_count'] == 5
+        assert ns_values.range_extent_km2 and round(
+            ns_values.range_extent_km2) == 1114
+        assert ns_values.number_of_occurrences == 5
+        assert ns_values.observation_count == 5
         # Two points are close enough together to be merged with 4km2 bins
-        assert ns_values['area_of_occupancy_4km2_bins'] == 4
+        assert ns_values.area_of_occupancy_4km2_bins == 4
         # But not close enough to merge at 1km2
-        assert ns_values['area_of_occupancy_1km2_bins'] == 5
+        assert ns_values.area_of_occupancy_1km2_bins == 5
 
     @pytest.mark.asyncio
     async def test_empty_taxon_returns_zeroes(self, conn, tx_bounding_box, simple_tx_taxa):
@@ -196,11 +198,12 @@ class TestCalculateNSValues:
         )
 
         assert ns_values
-        assert round(ns_values['range_extent_km2']) == 0
-        assert ns_values['number_of_occurrences'] == 0
-        assert ns_values['observation_count'] == 0
-        assert ns_values['area_of_occupancy_4km2_bins'] == 0
-        assert ns_values['area_of_occupancy_1km2_bins'] == 0
+        assert ns_values.range_extent_km2 is not None
+        assert round(ns_values.range_extent_km2) == 0
+        assert ns_values.number_of_occurrences == 0
+        assert ns_values.observation_count == 0
+        assert ns_values.area_of_occupancy_4km2_bins == 0
+        assert ns_values.area_of_occupancy_1km2_bins == 0
 
     @pytest.mark.asyncio
     async def test_missing_taxon_errors(self, conn, tx_bounding_box, simple_tx_taxa):
@@ -235,4 +238,4 @@ class TestCalculateNSValues:
         )
 
         assert ns_values
-        assert ns_values['number_of_occurrences'] == None
+        assert ns_values.number_of_occurrences == None

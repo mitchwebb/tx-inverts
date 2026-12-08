@@ -1,12 +1,12 @@
 from starlette import routing
 from contextlib import asynccontextmanager
 
-from fastapi.exceptions import RequestValidationError
-from backend.core.exception_handler import global_exception_handler, validation_error_handler
+from backend.core.exception_handler import APIError, api_error_handler, global_exception_handler
 from backend.core.logging import setup_logging
 from fastapi import FastAPI
 from fastapi.middleware.gzip import GZipMiddleware
 from backend.core.logging import api_logger
+from backend.models.api import ErrorResponse
 from backend.routers.occurrence_router import occurrence_router
 from backend.routers.taxon_router import taxon_router
 from backend.routers.ranking_router import ranking_router
@@ -65,7 +65,8 @@ async def lifespan(app: FastAPI):
 
 
 # Create FastAPI app
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(lifespan=lifespan, responses={
+              "default": {"model": ErrorResponse}})
 
 # Compress responses larger than 500 bytes
 app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=5)
@@ -86,9 +87,8 @@ app.include_router(download_router, prefix='/download')
 app.include_router(region_router, prefix='/region')
 
 # Register exception handler
+app.add_exception_handler(APIError, api_error_handler)
 app.add_exception_handler(Exception, global_exception_handler)
-app.add_exception_handler(RequestValidationError, validation_error_handler)
-
 
 # Print routes (for startup debugging)
 api_logger.debug("Routes:")

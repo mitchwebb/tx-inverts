@@ -38,12 +38,7 @@
         setFiltersContext,
         type FiltersState,
     } from '../contexts/filtersContext';
-    import {
-        normalizeAPIResponse,
-        NS_VALUES_MAP,
-        type NSValues,
-        type RegionInfo,
-    } from '../types/api';
+    import { type RegionInfo } from '../types/api';
     import {
         initialSidebarState,
         setSidebarContext,
@@ -71,9 +66,9 @@
     } from '../constants/sidebarFilters';
     import { abortAllIDRequests } from '../lib/requestRegistry';
     import { countActiveFilters } from '../lib/filters.svelte';
+    import { dataset } from '../contexts/DatasetVersions';
 
     // INITIALIZE CONTEXTS //
-
 
     // TAXA //
     // Make taxa collection (easier way of managing taxa info reactively)
@@ -88,13 +83,17 @@
     // Set logic for setting next color of active taxon (if all colors are used, will use least used color)
     function getNextTaxonColor(): string {
         // Tally up colors and how often they're already represented
-        const colorCounts = Object.fromEntries(TAXON_COLORS.map((color) => [color, 0]));
+        const colorCounts = Object.fromEntries(
+            TAXON_COLORS.map((color) => [color, 0])
+        );
         taxaState.taxa.items.forEach((t) => {
-            if (t.color in colorCounts) colorCounts[t.color]++;
+            if (t.color in colorCounts) {
+                colorCounts[t.color] = (colorCounts[t.color] ?? 0) + 1;
+            }
         });
         // Return least-used color
         return TAXON_COLORS.reduce((acc, curr) =>
-            colorCounts[curr] < colorCounts[acc] ? curr : acc
+            (colorCounts[curr] ?? 0) < (colorCounts[acc] ?? 0) ? curr : acc
         );
     }
 
@@ -137,7 +136,7 @@
     let qualifiedTaxaController: AbortController;
     $effect(() => {
         // Kick off reactivity to all TAXA_FILTER_KEYS
-        const _ = getFilterValues(TAXA_FILTER_KEYS, filtersState)
+        const _ = getFilterValues(TAXA_FILTER_KEYS, filtersState);
 
         qualifiedTaxaController?.abort();
         qualifiedTaxaController = new AbortController();
@@ -195,10 +194,7 @@
     // Get NSValues for all taxa on filters change
     $effect(() => {
         // Kick off reactivity to all RANK_AFFECTING_FILTER_KEYS
-        const _ = getFilterValues(
-            RANK_AFFECTING_FILTER_KEYS,
-            filtersContext
-        );
+        const _ = getFilterValues(RANK_AFFECTING_FILTER_KEYS, filtersContext);
 
         untrack(() => {
             for (const taxonID of taxaContext.taxa.ids) {
@@ -231,7 +227,7 @@
     /**
      * Call getNSMetrics for a specific taxonID and set of filters.
      * Sets nSValues for given taxon in context.
-     * 
+     *
      * @param taxonID
      * @param filters
      */
@@ -245,11 +241,8 @@
         taxon.nSValuesLoading = true;
 
         try {
-            const rawNSResult = await getNSMetrics(taxonID, filters);
-            taxon.nSValues = normalizeAPIResponse<NSValues>(
-                rawNSResult,
-                NS_VALUES_MAP
-            );
+            const NSResult = await getNSMetrics(taxonID, filters);
+            taxon.nSValues = NSResult;
             if (taxaContext.taxa.get(taxonID)) {
                 taxon.nSValuesLoading = false;
             }
@@ -320,8 +313,7 @@
             fetchActiveTaxaMetric(
                 taxaContext.taxa.ids,
                 'datasetCountsLoading',
-                (taxonID) =>
-                    getDatasetCounts(taxonID, filtersContext),
+                (taxonID) => getDatasetCounts(taxonID, filtersContext),
                 (taxonID, counts) => {
                     const taxon = taxaContext.taxa.get(taxonID);
                     if (taxon) taxon.datasetCounts = counts;
@@ -345,14 +337,17 @@
             fetchActiveTaxaMetric(
                 taxaContext.taxa.ids,
                 'dateRangeLoading',
-                (taxonID) =>
-                    getObservationDates(taxonID, filtersContext),
+                (taxonID) => getObservationDates(taxonID, filtersContext),
                 (taxonID, range) => {
                     const taxon = taxaContext.taxa.get(taxonID);
                     if (!taxon || !range) return;
 
-                    taxon.dateMin = new Date(range.minDate);
-                    taxon.dateMax = new Date(range.maxDate);
+                    taxon.dateMin = range.minDate
+                        ? new Date(range.minDate)
+                        : null;
+                    taxon.dateMax = range.maxDate
+                        ? new Date(range.maxDate)
+                        : null;
                 }
             )
         );
@@ -375,7 +370,12 @@
                 (taxonID) => getDateCounts(taxonID, filtersContext),
                 (taxonID, counts) => {
                     const taxon = taxaContext.taxa.get(taxonID);
-                    if (taxon) taxon.dateCounts = counts;
+                    if (taxon)
+                        taxon.dateCounts = counts.map(
+                            ({ eventDate, count }) => ({
+                                [eventDate]: count,
+                            })
+                        );
                 }
             )
         );

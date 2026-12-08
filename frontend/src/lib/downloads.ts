@@ -8,6 +8,7 @@ export async function getDownload(
     onProgress?: (bytesReceived: number) => void
 ): Promise<EstimateMetrics | number | null> {
     try {
+        // Using fetch because of variable endpoint
         const response = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -51,35 +52,6 @@ export async function getDownload(
         return null;
     }
 }
-
-// // Thin wrapper for specific, allowed downloads
-// export async function getOccurrenceDownload(
-//     taxonIDs: number[],
-//     includeINat: FiltersState['includeINat'],
-//     dateStart: FiltersState['dateStart'],
-//     dateEnd: FiltersState['dateEnd'],
-//     datasets: FiltersState['datasets'],
-//     coordUncertainty: FiltersState['coordUncertainty'],
-//     includeInvasives: boolean,
-//     getEstimate: boolean,
-//     onProgress?: (received: number) => void
-// ) {
-//     return getDownload(
-//         'server/download/get_occurrence_download',
-//         'occurrence_download.tsv',
-//         {
-//             taxon_ids: taxonIDs,
-//             include_inat: includeINat,
-//             date_start: dateStart?.toISOString(),
-//             date_end: dateEnd?.toISOString(),
-//             datasets: datasets,
-//             coordUncertainty: coordUncertainty,
-//             include_invasives: includeInvasives,
-//         },
-//         estimate,
-//         onProgress
-//     );
-// }
 
 export async function getTaxaDownload(
     filteredIDs: string[],

@@ -188,12 +188,6 @@ class TestCreateOccurrenceTaxonFilter:
         # Everything else present (8 excluded by date, tested separately)
         assert {1, 3, 4, 5, 7, 9} == result
 
-    async def test_default_animalia_include_invasives_true(
-        self, setup_gbif_schema, simple_tx_taxa, conn
-    ):
-        result = await _run_filter(conn, OccurrenceFilters(include_invasives=True))
-        assert 10 in result
-
     async def test_species_level_taxon_id_matches_self(
         self, setup_gbif_schema, simple_tx_taxa, conn
     ):
@@ -275,26 +269,17 @@ class TestCreateOccurrenceTaxonFilter:
     ):
         """
         If the requested taxon_id is the invasive taxon, its observations 
-        are included even with include_invasives=False.
+        are included.
         """
         result = await _run_filter(conn, OccurrenceFilters(taxon_ids=['INV0001']))
         assert result == {10}
-
-    async def test_invasive_included_everywhere_with_include_invasives_true(
-        self, setup_gbif_schema, simple_tx_taxa, conn
-    ):
-        result = await _run_filter(
-            conn, OccurrenceFilters(
-                taxon_ids=['ATTA'], include_invasives=True)
-        )
-        assert 10 in result
 
     async def test_taxon_ids_normalized_from_single_string(
         self, setup_gbif_schema, simple_tx_taxa, conn
     ):
         """normalize_to_list should accept a bare string, not just a list."""
         clause = create_occurrence_taxon_filter(
-            'ATTATX', include_invasives=True)
+            'ATTATX')
         assert clause is not None  # compiles without raising; behavior covered above
 
 
@@ -305,8 +290,7 @@ class TestCreateOccurrenceFilterSql:
         self, setup_gbif_schema, simple_tx_taxa, conn
     ):
         """
-        skip_taxa=True is a no-op on taxon filtering -- invasive observation (10)
-        should appear despite no include_invasives override.
+        skip_taxa=True is a no-op on taxon filtering, should include all.
         """
         result = await _run_filter(conn, OccurrenceFilters(), skip_taxa=True)
         assert 10 in result

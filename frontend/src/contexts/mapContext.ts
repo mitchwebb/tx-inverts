@@ -3,6 +3,7 @@ import {
     staticLayerGroups,
     type StaticLayerGroupID,
 } from '../lib/map/mapLayers';
+import type { RangeExtentGeom } from '../types/api';
 
 export const mapStateKey = 'map';
 
@@ -23,7 +24,7 @@ export type TaxonLayerState = {
     color: string;
     layerIDs: string[];
     loaded: boolean;
-    rangeExtentGeom: GeoJSON.Polygon | null;
+    rangeExtentGeom: RangeExtentGeom | null;
     areaOfOccupancyGeom: GeoJSON.MultiPolygon | null;
 };
 

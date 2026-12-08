@@ -98,15 +98,17 @@
             case 'ArrowUp':
                 e.preventDefault();
                 activeIndex =
-                    (activeIndex - 1 + suggestions.length) % suggestions.length;
+                    activeIndex <= 0 ? suggestions.length - 1 : activeIndex - 1;
                 break;
 
-            case 'Enter':
-                if (activeIndex >= 0) {
+            case 'Enter': {
+                const chosenSuggestion = suggestions[activeIndex];
+                if (chosenSuggestion) {
                     e.preventDefault();
-                    selectSuggestion(suggestions[activeIndex]);
+                    selectSuggestion(chosenSuggestion);
                 }
                 break;
+            }
 
             case 'Escape':
                 suggestionsVisible = false;

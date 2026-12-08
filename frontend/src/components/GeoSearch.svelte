@@ -5,59 +5,36 @@
 
     type GeoSearchProps = {
         placeholder?: string | null;
-        pathSuffix: 'parks' | 'counties';
-        // Passed method of parsing the search output (is different for different region types)
-        parseJSON: (json: any) => T[];
+        search: (term: string, signal: AbortSignal) => Promise<T[]>;
         suggestionRow: Snippet<[T, number]>;
         handleSelect: (suggestion: T) => void;
     };
     const {
         placeholder = 'Search for a region...',
-        pathSuffix,
-        parseJSON,
+        search,
         suggestionRow,
         handleSelect,
     }: GeoSearchProps = $props();
 
     let isLoading: boolean = $state(false);
     let suggestions: T[] = $state([]);
-
     let abortController = new AbortController();
+
     // Submit current search and return 10 results (max)
-    async function handleSearchSuggest(inputText: string) {
-        suggestions = [];
-        // Abort the previous request if there is one
-        if (abortController) abortController.abort();
-        // Create new AbortController
+    async function handleSearchSuggest(term: string) {
+        abortController?.abort();
         abortController = new AbortController();
-        const signal = abortController.signal;
-        const url = `/server/region/search_${pathSuffix}?search_term=${inputText}`;
+        const { signal } = abortController;
+
+        isLoading = true;
         try {
-            // Set is loading
-            isLoading = true;
-            // Send search request
-            const response = await fetch(url, {
-                signal,
-                method: 'GET',
-                headers: { 'Content-Type': 'application/json' },
-            });
-            // Error
-            if (!response.ok) {
-                throw new Error(`Response status: ${response.status}`);
-            }
-            // Parse and set new suggestions
-            const json = await response.json();
-
-            // End loading
-            isLoading = false;
-            suggestions = parseJSON(json);
-        } catch (error) {
-            console.error(error);
+            const results = await search(term, signal);
+            if (!signal.aborted) suggestions = results;
+        } catch (e) {
+            if (!signal.aborted) console.error(e);
+        } finally {
+            if (!signal.aborted) isLoading = false;
         }
-    }
-
-    function handleGeoSelect(suggestion: T) {
-        handleSelect(suggestion);
     }
 </script>
 
@@ -65,7 +42,7 @@
     <SearchSuggestBar
         {placeholder}
         {handleSearchSuggest}
-        handleSelect={handleGeoSelect}
+        {handleSelect}
         {suggestions}
         row={suggestionRow}
         {isLoading}

@@ -1,15 +1,23 @@
 from uuid import UUID
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, alias_generators
 
 
 # County information model
-class County(BaseModel):
+class CountySuggestion(BaseModel):
+    model_config = ConfigDict(
+        alias_generator=alias_generators.to_camel,
+        populate_by_name=True,
+    )
     id: UUID
-    county: str
+    name: str
 
 
 # Park information model
-class Park(BaseModel):
+class ParkSuggestion(BaseModel):
+    model_config = ConfigDict(
+        alias_generator=alias_generators.to_camel,
+        populate_by_name=True,
+    )
     id: UUID
     prop_name: str
     alt_prop_name: str

@@ -24,8 +24,7 @@ def create_occurrence_filter_sql(filter: OccurrenceFilters, skip_taxa: bool = Fa
 
     # Create taxon_filter (unless skip_taxa == True, then set to 'TRUE' as a no-op condition)
     taxon_filter = sql.SQL("TRUE") if skip_taxa else create_occurrence_taxon_filter(
-        filter.taxon_ids,
-        filter.include_invasives
+        filter.taxon_ids
     )
 
     # If no individual datasets are selected, datasets_clause is empty
@@ -106,39 +105,33 @@ def create_occurrence_filter_sql(filter: OccurrenceFilters, skip_taxa: bool = Fa
 
 # This is mostly just used in the occurrence clause, but is used in specific cases to
 # create specialized requests
-def create_occurrence_taxon_filter(taxon_ids: str | List[str] | None = None, include_invasives: Optional[bool] = False) -> sql.Composed | sql.SQL:
+def create_occurrence_taxon_filter(taxon_ids: str | List[str] | None = None) -> sql.Composed | sql.SQL:
     """
     Takes taxon_ids and generates sql formatted clause to find occurrences with
     matching ids in occurrences table. This matches to taxa in any rank as long
     as they match the taxon_ids somewhere in their lineage.
     This filter does not pick up invasive taxa unless the taxon_id requested
-    is, itself, an invasive taxon, or include_invasives is true.
+    is, itself, an invasive taxon.
 
     Args:
         taxon_ids (int | List[int]): Taxon ID of desired taxon. Defaults to None (all)
-        include_invasives (bool): If True, invasive taxa are included in results. Defaults to False.
 
     Returns:
         full_taxon_clause (sql.Composed | sql.SQL): A sql clause for use in a WHERE body
     """
 
-    # If no taxon_ids provided, skip
+    # If no taxon_ids provided, return just invasives clause
     if not taxon_ids:
-        # If include_invasives, skip with 'TRUE' no-op
-        if include_invasives:
-            return sql.SQL('TRUE')
-        # Else, include just simplified invasives clause
-        else:
-            return sql.SQL("""
-                NOT EXISTS (
-                    SELECT 1 FROM {taxa_table}
-                    WHERE {taxa_table}.taxon_id = {observations_table}.accepted_taxon_key
-                    AND {taxa_table}.us_invasive = true
-                )
-            """).format(
-                taxa_table=sql.Identifier(TX_TAXA_TABLE.name),
-                observations_table=sql.Identifier(GBIF_OBSERVATIONS_TABLE.name)
+        return sql.SQL("""
+            NOT EXISTS (
+                SELECT 1 FROM {taxa_table}
+                WHERE {taxa_table}.taxon_id = {observations_table}.accepted_taxon_key
+                AND {taxa_table}.us_invasive = true
             )
+        """).format(
+            taxa_table=sql.Identifier(TX_TAXA_TABLE.name),
+            observations_table=sql.Identifier(GBIF_OBSERVATIONS_TABLE.name)
+        )
     else:
         # Normalize taxon_ids value to a list (in case an int was provided)
         taxon_ids = normalize_to_list(taxon_ids)
@@ -155,10 +148,6 @@ def create_occurrence_taxon_filter(taxon_ids: str | List[str] | None = None, inc
             observations_table=sql.Identifier(GBIF_OBSERVATIONS_TABLE.name),
             taxon_ids=sql.Literal(taxon_ids)
         )
-
-        # If we're including invasives, just return lineage_clause
-        if include_invasives:
-            return lineage_clause
 
         # Only accept taxa not labeled as invasive UNLESS the taxon_id requested is, itself, invasive
         invasive_clause = sql.SQL("""(

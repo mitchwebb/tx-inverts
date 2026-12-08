@@ -11,16 +11,11 @@ from backend.db.schema.geometries import TEXAS_COUNTIES_TABLE, TEXAS_PARKS_TABLE
 from fastapi import APIRouter, HTTPException, Request
 import re
 
-from backend.models.regions import County, Park
+from backend.models.api import RegionInfo
+from backend.models.regions import CountySuggestion, ParkSuggestion
 
 
 region_router = APIRouter()
-
-
-class RegionInfo(BaseModel):
-    id: str | UUID
-    region_type: str
-    name: str
 
 
 @region_router.get('/get_region_info', response_model=RegionInfo)
@@ -35,22 +30,17 @@ async def get_region_info(region_id: str, request: Request) -> RegionInfo:
         A dict with keys: id, region_type, name.
     """
 
-    try:
-        query = sql.SQL("""
-            SELECT id, region_type, name
-            FROM {regions_view}
-            WHERE id = {region_id}
-        """).format(
-            regions_view=sql.Identifier(REGIONS_VIEW.name),
-            region_id=sql.Literal(region_id)
-        )
+    query = sql.SQL("""
+        SELECT id, region_type, name
+        FROM {regions_view}
+        WHERE id = {region_id}
+    """).format(
+        regions_view=sql.Identifier(REGIONS_VIEW.name),
+        region_id=sql.Literal(region_id)
+    )
 
-        async with request.app.state.db_pool.connection() as conn:
-            results = await execute_psql_query(conn, query, fetch='one', dict_cursor=True)
-
-    except Exception as e:
-        api_logger.exception(e)
-        raise HTTPException(status_code=500, detail=str(e))
+    async with request.app.state.db_pool.connection() as conn:
+        results = await execute_psql_query(conn, query, fetch='one', dict_cursor=True)
 
     if results is None:
         raise HTTPException(
@@ -59,14 +49,14 @@ async def get_region_info(region_id: str, request: Request) -> RegionInfo:
     return RegionInfo(**dict(results))
 
 
-@region_router.get('/search_counties')
-async def search_counties(request: Request, search_term: str) -> list[County]:
+@region_router.get('/search_counties', response_model=list[CountySuggestion])
+async def search_counties(request: Request, search_term: str) -> list[CountySuggestion]:
     """
     Using a search term, search through counties table by county name (case insensitive)
     """
 
     query = sql.SQL("""
-        SELECT county, id
+        SELECT county as name, id
         FROM {counties_table}
         WHERE county ~* {search_term}
         LIMIT 10
@@ -78,14 +68,14 @@ async def search_counties(request: Request, search_term: str) -> list[County]:
     try:
         async with request.app.state.db_pool.connection() as conn:
             results = await execute_psql_query(conn, query, fetch='all', dict_cursor=True) or []
-            results = [County(**dict(row)) for row in results]
+            results = [CountySuggestion(**dict(row)) for row in results]
             return results
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@region_router.get('/search_parks')
-async def search_parks(request: Request, search_term: str) -> list[Park]:
+@region_router.get('/search_parks', response_model=list[ParkSuggestion])
+async def search_parks(request: Request, search_term: str) -> list[ParkSuggestion]:
     """
     Using a search term, search through parks table by park name (case insensitive)
     """
@@ -109,14 +99,14 @@ async def search_parks(request: Request, search_term: str) -> list[Park]:
         raise HTTPException(status_code=500, detail=str(e))
 
 
-def format_park(row: dict) -> Park:
+def format_park(row: dict) -> ParkSuggestion:
     """
     Helper for formatting park information returned in search
     """
 
     if row.get('owner'):
         row['owner'] = format_owner_name(row['owner'])
-    return Park(**dict(row))
+    return ParkSuggestion(**dict(row))
 
 
 # Format 'Austin, City of' type text, as well as 'Unknown' and 'Public; unknown'

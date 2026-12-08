@@ -113,7 +113,7 @@ export const SIDEBAR_FILTER_META: Record<
         domain: ['observation', 'taxon'],
         affectsRankMetrics: true,
         count: true,
-        read: (value) => value.ids,
+        read: (value) => [value.ids],
         format: (value) => {
             const unit = value.ids.length > 1 ? 'regions' : 'region';
             return value.ids.length > 0 ? `${value.ids.length} ${unit}` : null;

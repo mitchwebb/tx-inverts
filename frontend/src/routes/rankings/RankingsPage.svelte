@@ -108,7 +108,7 @@
             // If only one active taxonID
             case 1: {
                 // If taxon is species or subspecies, skip filtering but scroll to taxon
-                const taxon = $taxaTree.get(taxaContext.taxa.ids[0]);
+                const taxon = $taxaTree.get(taxaContext.taxa.ids[0] || '');
                 if (
                     !taxon ||
                     ['species', 'subspecies'].includes(taxon.taxonRank || '')
@@ -154,7 +154,7 @@
         let activeRanks = filtersContext.nSRanks;
 
         // Determine which rank we need (for filtering)
-        const relevantRank: Partial<keyof BackboneNode> =
+        const relevantRankKey: Partial<keyof BackboneNode> =
             filtersContext.includeINat ? 'nSRankState' : 'nSRankStateNoINat';
 
         let newTaxa: BackboneNode[];
@@ -187,9 +187,11 @@
 
         // Filter to activeRanks
         if (activeRanks?.length) {
-            newTaxa = newTaxa.filter((taxonNode) =>
-                activeRanks.includes(taxonNode[relevantRank])
-            );
+            newTaxa = newTaxa.filter((taxonNode) => {
+                return taxonNode[relevantRankKey]
+                    ? activeRanks.includes(taxonNode[relevantRankKey])
+                    : false;
+            });
         }
 
         // Filter to taxa retrieved using date/region filters
@@ -254,7 +256,7 @@
         const prev = untrack(() => filtersContext.parentTaxa);
         const same =
             prev.length === activeParentTaxa.length &&
-            prev.every((p, i) => p.id === activeParentTaxa[i].id);
+            prev.every((p, i) => p.id === activeParentTaxa[i]?.id);
         if (!same) filtersContext.parentTaxa = activeParentTaxa;
     });
 </script>
@@ -315,7 +317,7 @@
                                 <div class="rank-circle taxon-icon icon">
                                     <NSCircle
                                         active={true}
-                                        rank={nSRank}
+                                        rank={nSRank || null}
                                         level="s"
                                     />
                                 </div>

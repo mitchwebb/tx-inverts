@@ -58,13 +58,13 @@ class TestGetRegionInfo():
         result = response.json()
 
         assert result['name'] == 'Travis'
-        assert result['region_type'] == 'county'
+        assert result['regionType'] == 'county'
 
         response = await client.get('/region/get_region_info', params={'region_id': '5dd66bb5-f81c-483d-b289-81a84174ec3a'})
         result = response.json()
 
         assert result['name'] == 'Sparky Pocket Park'
-        assert result['region_type'] == 'park'
+        assert result['regionType'] == 'park'
 
     @pytest.mark.asyncio
     async def test_404_missing_region(self, client, basic_regions_view):
@@ -85,7 +85,7 @@ class TestSearchRegions():
         result = response.json()
         assert len(result) == 1
         assert result[0]['id'] == 'bf8131cd-ebc8-41c1-b17f-766eec7e48fc'
-        assert {'id', 'county'}.issubset(result[0].keys())
+        assert {'id', 'name'}.issubset(result[0].keys())
 
         response = await client.get('/region/search_counties', params={'search_term': 'den'})
         assert response.status_code == 200
@@ -108,7 +108,7 @@ class TestSearchRegions():
         result = response.json()
         assert len(result) == 1
         assert result[0]['id'] == '5dd66bb5-f81c-483d-b289-81a84174ec3a'
-        assert {'prop_name', 'alt_prop_name', 'prop_class',
+        assert {'propName', 'altPropName', 'propClass',
                 'owner', 'id'}.issubset(result[0].keys())
 
         response = await client.get('/region/search_parks', params={'search_term': 'bal'})

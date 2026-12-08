@@ -8,7 +8,7 @@ from backend.db.schema.vernacular_names import VERNACULAR_NAMES_TABLE
 from backend.models.occurrence import OccurrenceFilters
 from fastapi import Request, APIRouter, HTTPException, Response
 from backend.data_util.execute_psql_query import execute_psql_query
-from backend.models.api import MultiTaxaObsRequestParams
+from backend.models.api import ErrorResponse, MultiTaxaObsRequestParams
 from psycopg import sql
 from backend.core.logging import api_logger
 from backend.models.taxa import BackboneNode, TaxonInfo, TaxonSuggestion
@@ -18,7 +18,7 @@ from backend.db.queries.meta_queries import retrieve_dataset_meta
 taxon_router = APIRouter()
 
 
-@taxon_router.get('/taxon_search_suggest',)
+@taxon_router.get('/taxon_search_suggest', response_model=list[TaxonSuggestion])
 async def search_taxon(request: Request, search_term: str, exclude_species: bool = False) -> list[TaxonSuggestion]:
     """
     Get taxon search suggestions given a search term.
@@ -133,7 +133,7 @@ async def search_taxon(request: Request, search_term: str, exclude_species: bool
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@taxon_router.get('/get_taxon_info')
+@taxon_router.get('/get_taxon_info', response_model=TaxonInfo)
 async def get_taxon_info(taxon_id: str, request: Request) -> TaxonInfo:
     """
     Get assorted taxon info for a given taxon_id
@@ -265,20 +265,19 @@ async def get_backbone(request: Request, response: Response) -> list[BackboneNod
 
         async with request.app.state.db_pool.connection() as conn:
             result = await retrieve_dataset_meta(conn, TX_TAXA_TABLE.name)
-            version = result['last_updated_at'].isoformat() if result else None
-
-            etag = f'W/"{version}"'
+            etag = f'W/"{result["last_updated_at"].isoformat()}"' if result else None
 
             # Client already has this exact version: send no body
-            if request.headers.get("if-none-match") == etag:
-                return Response(status_code=304, headers={"ETag": etag})
+            if etag and request.headers.get("if-none-match") == etag:
+                return Response(status_code=304, headers={"ETag": etag, "Cache-Control": "no-cache"})
 
             result = await execute_psql_query(
                 conn, query, fetch='all', dict_cursor=True
             ) or []
 
-        response.headers["ETag"] = etag
-        response.headers["Cache-Control"] = "no-cache"
+        if etag:
+            response.headers["ETag"] = etag
+            response.headers["Cache-Control"] = "no-cache"
 
         return [BackboneNode(**row) for row in result]
 
@@ -290,7 +289,7 @@ async def get_backbone(request: Request, response: Response) -> list[BackboneNod
 
 
 # Get list of qualified taxon_ids based on various filters
-@taxon_router.post('/get_qualified_taxa')
+@taxon_router.post('/get_qualified_taxa', response_model=list[str])
 async def get_qualified_taxa(params: MultiTaxaObsRequestParams, request: Request):
     """
     Get list of taxon ids of taxa represented in observations data given
@@ -301,7 +300,7 @@ async def get_qualified_taxa(params: MultiTaxaObsRequestParams, request: Request
         request (fastapi.Request): FastAPI request object
 
     Returns:
-        list[int]: List of qualified taxon ids
+        list[str]: List of qualified taxon ids
     """
 
     api_logger.info("Getting qualified taxa...")
@@ -315,7 +314,6 @@ async def get_qualified_taxa(params: MultiTaxaObsRequestParams, request: Request
             date_end=params.date_end,
             datasets=params.datasets,
             coord_uncertainty=params.coord_uncertainty,
-            include_invasives=params.include_invasives
             # EXCLUDE regions—use the special join below
         )
 

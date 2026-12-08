@@ -6,7 +6,10 @@
         "pretty": true,
         "noUnusedParameters": true,
         "noImplicitReturns": true,
-        "noFallthroughCasesInSwitch": true
+        "noFallthroughCasesInSwitch": true,
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "noUncheckedIndexedAccess": true
     },
     "include": [
         "**/*.ts",

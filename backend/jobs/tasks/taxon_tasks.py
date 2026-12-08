@@ -142,15 +142,15 @@ async def check_backbone_is_current(conn: AsyncConnection):
     Using a stored database value, compare the doi
     of our current backbone to GBIF's hosted backbone.
     """
-    data_logger.info("Comparing GBIF backbone DOI to database...")
-    current_gbif_doi = get_gbif_backbone_doi()
+    data_logger.info("Comparing GBIF backbone id to database...")
+    current_gbif_doi = get_gbif_backbone_id()
 
     meta = await retrieve_dataset_meta(conn, BACKBONE_DATASET)
 
-    return bool(meta and meta['doi'] == current_gbif_doi)
+    return bool(meta and meta['checklistbank_key'] == current_gbif_doi)
 
 
-def get_gbif_backbone_doi():
+def get_gbif_backbone_id():
     # Get DOI of in-use CoL backbone from GBIF
     response = requests.get(
         'https://api.gbif.org/v1/dataset/7ddf754f-d193-4cc9-b351-99906754a03b/identifier')
@@ -159,34 +159,35 @@ def get_gbif_backbone_doi():
     if not parsed:
         raise ValueError(
             "GBIF backbone identifier lookup returned no results")
-    doi = parsed[0]['identifier']
+    backbone_id = parsed[0]['identifier']
 
-    return doi
+    return backbone_id
 
 
-def _fetch_backbone() -> tuple[str, str, str]:
+def _fetch_backbone() -> tuple[str, str, str, str]:
     """
     Download GBIF backbone, extract Taxon.tsv from zip, and delete original zip
     Returns filepath for extracted Taxon.tsv
     """
     data_logger.info("Getting GBIF's current backbone version...")
-    current_gbif_doi = get_gbif_backbone_doi()
+    current_backbone_id = get_gbif_backbone_id()
 
     # Get dataset key value from checklistbank using DOI
     response = requests.get(
-        f'https://api.checklistbank.org/dataset?q={current_gbif_doi}&limit=5')
+        f'https://api.checklistbank.org/dataset?q={current_backbone_id}&limit=5')
     response.raise_for_status()
     parsed = response.json()
     if not parsed.get('result'):
         raise ValueError(
-            f"ChecklistBank doi lookup returned no results for doi: {current_gbif_doi}")
+            f"ChecklistBank ID lookup returned no results for ID: {current_backbone_id}")
     result = parsed['result'][0]
-    key = result['key']
+    checklistbank_key = result['key']
+    backbone_doi = result['doi']
 
     # Download appropriate CoL backbone using key
     data_logger.info("Downloading backbone from ChecklistBank...")
     zip_path = download_large_file(
-        f'https://api.checklistbank.org/dataset/{key}/export.zip?extended=true&format=DwCA',
+        f'https://api.checklistbank.org/dataset/{checklistbank_key}/export.zip?extended=true&format=DwCA',
         output_fp=os.path.join(DATA_OUT_PATH, 'backbone.zip')
     )
     extract_dir = DATA_OUT_PATH
@@ -198,7 +199,7 @@ def _fetch_backbone() -> tuple[str, str, str]:
     taxon_fp = os.path.join(extract_dir, 'Taxon.tsv')
     vernacular_fp = os.path.join(extract_dir, 'VernacularName.tsv')
 
-    return taxon_fp, vernacular_fp, current_gbif_doi
+    return taxon_fp, vernacular_fp, checklistbank_key, backbone_doi
 
 
 # Perform a full update of the gbif_backbone in local database
@@ -221,7 +222,7 @@ async def update_backbone(conn: AsyncConnection, force_update=False, chunk_size=
             db_logger.info(
                 "GBIF is using a newer Catalogue of Life backbone. Proceeding with update.")
 
-        taxon_fp, vernacular_fp, doi = await asyncio.to_thread(_fetch_backbone)
+        taxon_fp, vernacular_fp, checklistbank_key, backbone_doi = await asyncio.to_thread(_fetch_backbone)
 
         # Make sure backbone table exists
         await initialize_table(conn, GBIF_INVERTS_BACKBONE, verbose=verbose)
@@ -296,7 +297,7 @@ async def update_backbone(conn: AsyncConnection, force_update=False, chunk_size=
         db_logger.info("Replacing backbone...")
 
         await _replace_backbone(conn, temp_table_name)
-        await store_doi(conn, 'backbone', doi)
+        await store_doi(conn, 'backbone', backbone_doi, checklistbank_key)
 
         await fill_vernacular_names_table(conn, vernacular_fp)
 
@@ -413,7 +414,6 @@ async def update_ns_ranks(
                     taxon_ids=[taxon_id],
                     include_inat=include_inat,
                     coord_uncertainty=1000,
-                    include_invasives=False,
                     date_start="1800-01-01"
                 )
 
@@ -421,9 +421,9 @@ async def update_ns_ranks(
                 # If there are no occurrences, rank uncertain
                 rank = (
                     ns.calculate_rank(
-                        values['number_of_occurrences'],
-                        values['range_extent_km2'],
-                    ) if values else 'u'
+                        values.number_of_occurrences,
+                        values.range_extent_km2,
+                    ) if values and values.number_of_occurrences and values.range_extent_km2 else 'u'
                 )
                 ranks.append(rank)
 

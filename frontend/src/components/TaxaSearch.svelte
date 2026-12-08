@@ -6,6 +6,7 @@
         getActiveTaxaContext,
         initialTaxonState,
     } from '../contexts/activeTaxaContext';
+    import { api } from '../lib/client';
     import type { TaxonSearchSuggestion } from '../types/api';
     import { capitalizeWords } from '../util/textHelpers';
 
@@ -42,24 +43,26 @@
         // Create new AbortController
         abortController = new AbortController();
         const signal = abortController.signal;
-        const url = `/server/taxon/taxon_search_suggest?search_term=${inputText}&exclude_species=${excludeSpecies}`;
         try {
             // Set is loading
             isLoading = true;
             // Send search request
-            const response = await fetch(url, {
-                signal,
-                method: 'GET',
-                headers: { 'Content-Type': 'application/json' },
-            });
+            const { data, error } = await api.GET(
+                '/taxon/taxon_search_suggest',
+                {
+                    signal,
+                    params: {
+                        query: {
+                            search_term: inputText,
+                            exclude_species: excludeSpecies,
+                        },
+                    },
+                }
+            );
             // Error
-            if (!response.ok) {
-                throw new Error(`Response status: ${response.status}`);
-            }
+            if (error) throw new Error(JSON.stringify(error.detail));
             // Ending loading
-            isLoading = false;
-            const json = await response.json();
-            suggestions = json;
+            suggestions = data;
         } catch (error) {
             console.error(error);
         }
@@ -128,7 +131,7 @@
         text-overflow: ellipsis;
     }
     .suggestion-vernacular-name {
-        font-size: .8rem;
+        font-size: 0.8rem;
     }
     .taxon-suggestion-wrapper {
         display: flex;

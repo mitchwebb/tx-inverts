@@ -12,7 +12,7 @@
         activeFilters?: boolean;
         active: boolean;
         level: NSLevel;
-        rank: NSRank;
+        rank: NSRank | null;
     };
 
     let { active, rank, activeFilters }: CircleProps = $props();

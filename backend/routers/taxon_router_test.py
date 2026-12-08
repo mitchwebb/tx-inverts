@@ -76,7 +76,7 @@ TAXA = [
         'us_invasive': False, 'taxonomic_status': 'synonym',
     },
     {
-        # Invasive species, same genus as ATTATX — exercises include_invasives branches
+        # Invasive species, same genus as ATTATX
         'scientific_name': 'Solenopsis invicta', 'canonical_name': 'Solenopsis invicta',
         'parent_name_usage_id': 'ATTA', 'taxon_id': 'INVICTA',
         'accepted_name_usage_id': 'INVICTA', 'taxon_rank': 'species',
@@ -144,7 +144,7 @@ OCC = [
         'geometry_4326': 'POINT(-97.7431 30.2672)',
     },
     {
-        # Invasive taxon — tests include_invasives true/false branches
+        # Invasive taxon
         'gbif_id': 8, 'taxon_key': 'INVICTA', 'accepted_taxon_key': 'INVICTA',
         'collection_start_date': '2022-06-01', 'collection_end_date': '2022-06-02',
         'dataset_key': 'dataset-a', 'institution_code': 'TxState',
@@ -404,7 +404,6 @@ class TestGetQualifiedTaxa:
         base_payload = {
             'taxon_ids': ['FRMCD'],
             'include_inat': True,
-            'include_invasives': True,
             'date_start': None,
             'date_end': None,
             'datasets': None,
@@ -416,10 +415,10 @@ class TestGetQualifiedTaxa:
         response = await client.post('/taxon/get_qualified_taxa', json=base_payload)
         assert response.status_code == 200
         assert set(response.json()) == {
-            'ATTATX', 'ATTA', 'ATTAFALSE', 'ATTAFORMI', 'INVICTA'}
+            'ATTATX', 'ATTA', 'ATTAFALSE', 'ATTAFORMI'}
 
-        # Include_invasives=False excludes INVICTA
-        payload = {**base_payload, 'include_invasives': False}
+        # Default search excludes invasive INVICTA
+        payload = {**base_payload}
         response = await client.post('/taxon/get_qualified_taxa', json=payload)
         assert response.status_code == 200
         assert set(response.json()) == {
@@ -430,7 +429,7 @@ class TestGetQualifiedTaxa:
         response = await client.post('/taxon/get_qualified_taxa', json=payload)
         assert response.status_code == 200
         assert set(response.json()) == {
-            'ATTATX', 'ATTA', 'ATTAFALSE', 'INVICTA'}
+            'ATTATX', 'ATTA', 'ATTAFALSE'}
 
         # Datasets=['dataset-b']: only gbif 2 (ATTA), and gbif 7 (ATTAFORMI)
         # are within lineage and in dataset-b
@@ -442,12 +441,12 @@ class TestGetQualifiedTaxa:
         # date_start='2022-01-01' excludes gbif 1 (2021) and gbif 9
         # (NULL, always excluded). ATTATX has no other observations, so it
         # drops out entirely. Remaining: gbif 2/6 (ATTA), 3/4 (ATTAFALSE),
-        # 7 (ATTAFORMI), 8 (INVICTA)
+        # 7 (ATTAFORMI)
         payload = {**base_payload, 'date_start': '2022-01-01'}
         response = await client.post('/taxon/get_qualified_taxa', json=payload)
         assert response.status_code == 200
         assert set(response.json()) == {
-            'ATTA', 'ATTAFALSE', 'ATTAFORMI', 'INVICTA'}
+            'ATTA', 'ATTAFALSE', 'ATTAFORMI'}
 
         # date_end='2021-12-31' keeps only gbif 1 (2021-03-04)
         payload = {**base_payload, 'date_end': '2021-12-31'}

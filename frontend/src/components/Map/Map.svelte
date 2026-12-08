@@ -36,11 +36,12 @@
     import { isMobile } from '../../contexts/device';
     import { buildTileURL } from '../../util/map';
     import { serializeFilters } from '../../util/requests';
+    import { registerRequest, resolveRequest } from '../../lib/requestRegistry';
     import {
-        registerRequest,
-        resolveRequest,
-    } from '../../lib/requestRegistry';
-    import { getFilterValues, OCCURRENCE_FILTER_KEYS } from '../../constants/sidebarFilters';
+        getFilterValues,
+        OCCURRENCE_FILTER_KEYS,
+    } from '../../constants/sidebarFilters';
+    import { api } from '../../lib/client';
 
     // ---------------------------------------------
     // Contexts & reactive state
@@ -215,7 +216,8 @@
             // efficient thing in the world. But is it an issue in earnest?
             for (const taxonID of taxaContext.taxa.ids) {
                 if (taxonID in mapContext.taxonLayers) {
-                    mapContext.taxonLayers[taxonID].loaded = false;
+                    const layer = mapContext.taxonLayers[taxonID];
+                    if (layer) layer.loaded = false;
                 }
                 setupTaxonLayers(taxonID);
             }
@@ -392,36 +394,26 @@
     ) {
         const controller = registerRequest(taxonID, 'rangeExtentGeom');
         try {
-            const response = await fetch(
-                '/server/ranking/get_texas_range_extent_geom',
+            const { data, error } = await api.POST(
+                '/ranking/get_texas_range_extent_geom',
                 {
                     signal: controller.signal,
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
+                    body: {
                         taxon_id: taxonID,
                         ...serializeFilters(filters),
-                    }),
+                    },
                 }
             );
-
-            if (!response.ok) {
-                const errData = await response.json();
-                console.error('Error:', response.status, errData.detail);
-                return;
-            }
-
-            const result = await response.json();
+            if (error) throw new Error(JSON.stringify(error.detail));
 
             if (!mapContext.taxonLayers[taxonID]) return;
 
-            mapContext.taxonLayers[taxonID].rangeExtentGeom =
-                result.range_extent_geom;
+            mapContext.taxonLayers[taxonID].rangeExtentGeom = data;
 
             const source = map.getSource(`range-extent-${taxonID}`);
             if (source && 'setData' in source) {
-                (source as mapboxgl.GeoJSONSource).setData(
-                    result.range_extent_geom ?? {
+                source.setData(
+                    data ?? {
                         type: 'FeatureCollection',
                         features: [],
                     }
@@ -487,7 +479,7 @@
 
         // Fetch range extent geom
         await fetchRangeExtentGeom(taxonID, {
-            ...filters
+            ...filters,
         });
 
         if (!mapContext.taxonLayers[taxonID]) return;
@@ -498,14 +490,15 @@
     $effect(() => {
         if (!map || !mapReady) return;
         // Kick of reactivity to all OCCURRENCE_FILTER_KEYS
-        const _ = getFilterValues(OCCURRENCE_FILTER_KEYS, filtersContext)
+        const _ = getFilterValues(OCCURRENCE_FILTER_KEYS, filtersContext);
 
         untrack(() => {
             for (const taxonID of Object.keys(mapContext.taxonLayers).map(
                 String
             )) {
+                const taxonLayer = mapContext.taxonLayers[taxonID];
                 // Make sure taxon exists and is loaded
-                if (!mapContext.taxonLayers[taxonID].loaded) continue;
+                if (!taxonLayer || !taxonLayer.loaded) continue;
                 const taxon = taxaContext.taxa.get(taxonID);
                 if (!taxon) continue; // taxon was removed
 
@@ -546,29 +539,27 @@
                 }
             }
             // Remove old layers
-            for (const taxonID of Object.keys(mapContext.taxonLayers).map(
-                String
+            for (const [taxonID, { layerIDs }] of Object.entries(
+                mapContext.taxonLayers
             )) {
-                if (!currentIDs.has(taxonID)) {
-                    const layerIDs = mapContext.taxonLayers[taxonID].layerIDs;
-                    layerIDs.forEach((id) => {
-                        if (map.getLayer(id)) map.removeLayer(id);
-                    });
-                    if (map.getSource(`observations-tiles-${taxonID}`))
-                        map.removeSource(`observations-tiles-${taxonID}`);
-                    if (map.getSource(`range-extent-${taxonID}`))
-                        map.removeSource(`range-extent-${taxonID}`);
-                    delete mapContext.layerGroups[
-                        `observations-layer-group-${taxonID}`
-                    ];
-                    delete mapContext.layerGroups[
-                        `range-extent-layer-group-${taxonID}`
-                    ];
-                    delete mapContext.taxonLayers[taxonID];
-                    mapContext.activeLayers = mapContext.activeLayers.filter(
-                        (id) => !layerIDs.includes(id)
-                    );
-                }
+                if (currentIDs.has(taxonID)) continue;
+                layerIDs.forEach((id) => {
+                    if (map.getLayer(id)) map.removeLayer(id);
+                });
+                if (map.getSource(`observations-tiles-${taxonID}`))
+                    map.removeSource(`observations-tiles-${taxonID}`);
+                if (map.getSource(`range-extent-${taxonID}`))
+                    map.removeSource(`range-extent-${taxonID}`);
+                delete mapContext.layerGroups[
+                    `observations-layer-group-${taxonID}`
+                ];
+                delete mapContext.layerGroups[
+                    `range-extent-layer-group-${taxonID}`
+                ];
+                delete mapContext.taxonLayers[taxonID];
+                mapContext.activeLayers = mapContext.activeLayers.filter(
+                    (id) => !layerIDs.includes(id)
+                );
             }
         });
     });

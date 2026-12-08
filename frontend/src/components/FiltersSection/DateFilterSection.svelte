@@ -77,8 +77,13 @@
                     tension: 0.5,
                     borderColor: taxon.color,
                     backgroundColor: taxon.color,
-                    data: taxon.dateCounts ?? [],
-                    label: (taxon.info?.canonicalName ?? taxon.info?.scientificName) || 'Missing Name',
+                    data: (taxon.dateCounts ?? []).flatMap((d) =>
+                        Object.entries(d).map(([x, y]) => ({ x, y }))
+                    ),
+                    label:
+                        (taxon.info?.canonicalName ??
+                            taxon.info?.scientificName) ||
+                        'Missing Name',
                     pointRadius: (ctx: ScriptableContext<'line'>) => {
                         const value = ctx.parsed?.y;
                         return value === 0 ? 0 : 3; // 0 = no visible marker, 3 = default-ish size

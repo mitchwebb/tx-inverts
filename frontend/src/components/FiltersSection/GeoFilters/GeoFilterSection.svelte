@@ -2,9 +2,13 @@
     import { getFiltersContext } from '../../../contexts/filtersContext';
     import GeoSearch from '../../GeoSearch.svelte';
     import SearchbarCard from '../../../common/SearchbarCard.svelte';
-    import type { CountySuggestion, ParkSuggestion, RegionInfo } from '../../../types/api';
+    import type {
+        CountySuggestion,
+        ParkSuggestion,
+        RegionInfo,
+    } from '../../../types/api';
     import InfoButton from '../../../common/InfoButton.svelte';
-    import { parseCounties, parseParks } from '../../../lib/geoSearch';
+    import { searchCounties, searchParks } from '../../../lib/geoSearch';
 
     const filtersContext = getFiltersContext();
 
@@ -66,8 +70,7 @@
             <span class="filters-subheader"> County </span>
             <GeoSearch
                 placeholder="Search counties..."
-                pathSuffix="counties"
-                parseJSON={parseCounties}
+                search={searchCounties}
                 suggestionRow={countyRow}
                 handleSelect={handleRegionSelect}
             />
@@ -90,8 +93,7 @@
             <span class="filters-subheader"> Park </span>
             <GeoSearch
                 placeholder="Search parks..."
-                pathSuffix="parks"
-                parseJSON={parseParks}
+                search={searchParks}
                 suggestionRow={parkRow}
                 handleSelect={handleRegionSelect}
             />

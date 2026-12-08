@@ -5,7 +5,7 @@
     import Toggle from '../../common/Toggle.svelte';
     import type { FiltersDomain } from '../../constants/sidebarFilters';
     import { getActiveTaxaContext } from '../../contexts/activeTaxaContext';
-    import { datasets } from '../../contexts/Datasets';
+    import { datasourceTitles } from '../../contexts/DatasourceTitles';
     import { getFiltersContext } from '../../contexts/filtersContext';
     import { getDatasetCountTotals } from '../../lib/occurrence';
     import { toggleArrayValue } from '../../util/toggleArrayValue';
@@ -38,9 +38,9 @@
         })
     );
 
-    // Derive a unified list of datasets
+    // Derive a unified list of datasets and counts
     const datasetList = $derived.by(() => {
-        if (!$datasets) return [];
+        if (!$datasourceTitles) return [];
         // If in observations domain and taxa selected,
         // OR if in taxa domain and parent taxa selected
         if (
@@ -50,14 +50,14 @@
             // Filter to relevant datasets
             return Object.entries(datasetCounts).map(([key, count]) => ({
                 datasetKey: key,
-                datasetTitle: $datasets?.[key]?.datasetTitle,
+                datasetTitle: $datasourceTitles?.[key],
                 count,
             }));
         } else {
             // Else, show all datasets
-            return Object.entries($datasets).map(([key, info]) => ({
+            return Object.entries($datasourceTitles).map(([key, title]) => ({
                 datasetKey: key,
-                datasetTitle: info.datasetTitle,
+                datasetTitle: title,
                 count: null,
             }));
         }
@@ -97,7 +97,7 @@
     }
 </script>
 
-{#if $datasets}
+{#if $datasourceTitles}
     <div
         class="datasets-section filters-section"
         class:active={!!filtersContext.datasets?.length ||

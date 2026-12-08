@@ -2,7 +2,7 @@ import { get } from 'svelte/store';
 import { isValidURL } from '../../util/isValidURL';
 import { toLocaleRounded } from '../../util/textHelpers';
 import type { GeoJsonProperties } from 'geojson';
-import { datasets } from '../../contexts/Datasets';
+import { datasourceTitles } from '../../contexts/DatasourceTitles';
 
 export type MapHoverField = {
     label: string; // Label for UI display
@@ -77,7 +77,7 @@ export const targetFeatureFieldsMap: Partial<Record<string, MapHoverSection>> =
                     label: 'Dataset',
                     property: 'dataset_key',
                     transform: (v: string) => {
-                        return get(datasets)?.[v]?.datasetTitle ?? v;
+                        return get(datasourceTitles)?.[v] ?? v;
                     },
                 },
                 {

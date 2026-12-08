@@ -98,11 +98,11 @@ class TestGetNSMetrics:
         result = response.json()
 
         assert result
-        assert result['range_extent_km2'] is not None
-        assert result['observation_count'] is not None
-        assert result['number_of_occurrences'] is not None
-        assert result['area_of_occupancy_4km2_bins'] is not None
-        assert result['area_of_occupancy_1km2_bins'] is not None
+        assert result['rangeExtentKm2'] is not None
+        assert result['observationCount'] is not None
+        assert result['numberOfOccurrences'] is not None
+        assert result['areaOfOccupancy4Km2Bins'] is not None
+        assert result['areaOfOccupancy1Km2Bins'] is not None
 
     @pytest.mark.asyncio
     async def test_higher_taxon_skips_occurrences(self, client, tx_bounding_box, simple_tx_taxa):
@@ -121,7 +121,7 @@ class TestGetNSMetrics:
         result = response.json()
 
         assert result
-        assert result['number_of_occurrences'] == None
+        assert result['numberOfOccurrences'] == None
 
 
 class TestGetTexasRangeExtentGeom:
@@ -144,7 +144,7 @@ class TestGetTexasRangeExtentGeom:
         result = response.json()
 
         # Get all coords from resulting geometry as set (filter out start/end repeat)
-        coords = result['range_extent_geom']['coordinates'][0]
+        coords = result['coordinates'][0]
         actual_points = {tuple(pt) for pt in coords}
 
         # Helper to parse lat/lon from our occ geometry values
@@ -197,4 +197,4 @@ class TestGetTexasRangeExtentGeom:
         )
 
         assert response.status_code == 200
-        assert response.json()['range_extent_geom'] is None
+        assert response.json() is None

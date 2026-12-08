@@ -4,7 +4,7 @@ from backend.db.schema.base_table import DBTable
 class DatasetVersions(DBTable):
     """
     Table of various dataset version values.
-    Stores dataset name alongside their associated DOI (if applicable) 
+    Stores dataset name alongside their associated DOI and checklistbank_key (if applicable) 
     and their last_updated_at timestamp.
 
     This is intended for use with materialized views, as well as the 
@@ -18,7 +18,8 @@ class DatasetVersions(DBTable):
     columns = {
         'dataset_name': 'TEXT PRIMARY KEY',
         'last_updated_at': 'TIMESTAMPTZ NOT NULL DEFAULT NOW()',
-        'doi': 'TEXT'
+        'doi': 'TEXT',
+        'checklistbank_key': 'TEXT'  # Only applies to the backbone, but is necessary
     }
 
 

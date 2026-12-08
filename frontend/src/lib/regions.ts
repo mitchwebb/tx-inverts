@@ -1,22 +1,16 @@
 import type { FiltersState } from '../contexts/filtersContext';
-import {
-    normalizeAPIResponse,
-    REGION_INFO_MAP,
-    type RawRegionInfo,
-    type RegionInfo,
-} from '../types/api';
+import type { RegionInfo } from '../types/api';
+import { api } from './client';
 
 export async function getRegionInfo(
     regionID: FiltersState['regions']['ids'][0]
 ): Promise<RegionInfo | null> {
-    const url = `server/region/get_region_info?region_id=${regionID}`;
     try {
-        const response = await fetch(url, {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' },
+        const { data, error } = await api.GET('/region/get_region_info', {
+            params: { query: { region_id: regionID } },
         });
-        const json: RawRegionInfo | null = await response.json();
-        return normalizeAPIResponse<RegionInfo>(json, REGION_INFO_MAP);
+        if (error) throw new Error(JSON.stringify(error.detail));
+        return data;
     } catch (error) {
         console.error(error);
         return null;

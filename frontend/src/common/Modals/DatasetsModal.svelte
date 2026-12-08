@@ -1,12 +1,12 @@
 <script lang="ts">
-    import { datasets } from '../../contexts/Datasets';
+    import { datasourceTitles } from '../../contexts/DatasourceTitles';
     import './aboutModals.css';
 </script>
 
-{#if $datasets}
+{#if $datasourceTitles}
     <!-- Get list of keys sorted by dataset title -->
-    {@const sortedKeys = Object.keys($datasets).sort((a, b) =>
-        $datasets[a].datasetTitle.localeCompare($datasets[b].datasetTitle)
+    {@const sortedKeys = Object.keys($datasourceTitles).sort((a, b) =>
+        ($datasourceTitles[a] ?? '').localeCompare($datasourceTitles[b] ?? '')
     )}
     <div id="datasets-modal" class="about-modal-wrapper">
         <h3 class="modal-header">Included Datasets</h3>
@@ -24,7 +24,7 @@
                             href={`https://www.gbif.org/dataset/${datasetKey}`}
                             target="_blank"
                         >
-                            {$datasets[datasetKey]['datasetTitle']}
+                            {$datasourceTitles[datasetKey]}
                         </a>
                     </li>
                 {/each}

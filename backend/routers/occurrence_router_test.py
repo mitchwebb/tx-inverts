@@ -97,19 +97,19 @@ class TestGetDatasets:
     @pytest.mark.asyncio
     async def test_get_dataset_table_success(self, simple_datasets_table, client):
         response = await client.get(
-            '/occurrence/get_datasets',
+            '/occurrence/get_datasources',
         )
         result = response.json()
-        assert len(result['datasets']) == 2
+        assert len(result) == 2
 
-        retrieved_keys = {item['dataset_key'] for item in result['datasets']}
+        retrieved_keys = {item['datasetKey'] for item in result}
         expected_keys = {item['dataset_key'] for item in datasets}
         assert retrieved_keys == expected_keys
 
     @pytest.mark.asyncio
     async def test_get_dataset_table_empty(self, setup_gbif_schema, client):
         response = await client.get(
-            '/occurrence/get_datasets',
+            '/occurrence/get_datasources',
         )
         assert response.status_code == 404
         assert 'No datasets' in response.json()['detail']
@@ -129,8 +129,9 @@ class TestGetDatasetCounts:
         )
         result = response.json()
         assert result
-        assert result['07ad9e66-6a83-4054-b176-ef6bc5196b4f'] == 2
-        assert result['1e3cf1be-3f9c-48d4-8da8-af28d21216ee'] == 1
+        counts = {item['datasetKey']: item['count'] for item in result}
+        assert counts['07ad9e66-6a83-4054-b176-ef6bc5196b4f'] == 2
+        assert counts['1e3cf1be-3f9c-48d4-8da8-af28d21216ee'] == 1
 
     @pytest.mark.asyncio
     async def test_dataset_counts_responds_to_filters(self, simple_tx_taxa, simple_datasets_table, client):
@@ -145,11 +146,12 @@ class TestGetDatasetCounts:
         )
         result = response.json()
         assert result
-        assert result['07ad9e66-6a83-4054-b176-ef6bc5196b4f'] == 1
-        assert result['1e3cf1be-3f9c-48d4-8da8-af28d21216ee'] == 0
+        counts = {item['datasetKey']: item['count'] for item in result}
+        assert counts['07ad9e66-6a83-4054-b176-ef6bc5196b4f'] == 1
+        assert counts['1e3cf1be-3f9c-48d4-8da8-af28d21216ee'] == 0
 
     @pytest.mark.asyncio
-    async def test_dataset_counts_empty_returns_none(self, simple_tx_taxa, simple_datasets_table, client):
+    async def test_dataset_counts_empty_returns_empty(self, simple_tx_taxa, simple_datasets_table, client):
         response = await client.post(
             '/occurrence/get_dataset_counts',
             json={
@@ -157,7 +159,7 @@ class TestGetDatasetCounts:
             }
         )
         result = response.json()
-        assert result is None
+        assert len(result) is 0
 
     @pytest.mark.asyncio
     async def test_dataset_counts_taxon_not_found(self, simple_tx_taxa, simple_datasets_table, client):
@@ -184,8 +186,8 @@ class TestGetObservationDates:
             }
         )
         result = response.json()
-        assert result['min_date'] == '2019-03-04'
-        assert result['max_date'] == '2021-03-04'
+        assert result['minDate'] == '2019-03-04T00:00:00'
+        assert result['maxDate'] == '2021-03-04T00:00:00'
 
     @pytest.mark.asyncio
     async def test_basic_dataset_counts_filter(self, simple_tx_taxa, client):
@@ -200,8 +202,8 @@ class TestGetObservationDates:
             }
         )
         result = response.json()
-        assert result['min_date'] == '2019-03-04'
-        assert result['max_date'] == '2019-03-04'
+        assert result['minDate'] == '2019-03-04T00:00:00'
+        assert result['maxDate'] == '2019-03-04T00:00:00'
 
     @pytest.mark.asyncio
     async def test_basic_dataset_counts_missing_taxon(self, simple_tx_taxa, client):

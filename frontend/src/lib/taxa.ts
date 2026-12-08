@@ -1,28 +1,24 @@
 import { taxaTree } from '../contexts/TaxaTree';
 import type { ActiveTaxon } from '../contexts/activeTaxaContext';
 import type { FiltersState } from '../contexts/filtersContext';
-import type { BackboneNode, RawNSValues, TaxonInfo } from '../types/api';
+import type { BackboneNode, NSMetrics, TaxonInfo } from '../types/api';
 import { serializeFilters } from '../util/requests';
+import { api } from './client';
 import { registerRequest, resolveRequest } from './requestRegistry';
 
 // Get taxon info (triggered by change in taxonContext.activeTaxonID)
-export async function getTaxonInfo(taxonID: ActiveTaxon['taxonID']) {
-    const url = `/server/taxon/get_taxon_info?taxon_id=${taxonID}`;
-
+export async function getTaxonInfo(
+    taxonID: ActiveTaxon['taxonID']
+): Promise<TaxonInfo> {
     const controller = registerRequest(taxonID, 'getTaxonInfo');
 
     try {
-        const response = await fetch(url, {
+        const { data, error } = await api.GET('/taxon/get_taxon_info', {
             signal: controller.signal,
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' },
+            params: { query: { taxon_id: taxonID } },
         });
-        if (!response.ok) {
-            const result = await response.json();
-            const detail = result?.detail ?? 'Unknown error';
-            throw new Error(detail);
-        }
-        return (await response.json()) as TaxonInfo;
+        if (error) throw new Error(JSON.stringify(error.detail));
+        return data;
     } finally {
         resolveRequest(taxonID, 'getTaxonInfo', controller);
     }
@@ -32,26 +28,19 @@ export async function getTaxonInfo(taxonID: ActiveTaxon['taxonID']) {
 export async function getNSMetrics(
     taxonID: ActiveTaxon['taxonID'],
     filters: FiltersState
-) {
+): Promise<NSMetrics> {
     const controller = registerRequest(taxonID, 'getNSMetrics');
 
-    const nSMetricsURL = '/server/ranking/get_ns_metrics';
     try {
-        const response = await fetch(nSMetricsURL, {
+        const { data, error } = await api.POST('/ranking/get_ns_metrics', {
             signal: controller.signal,
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
+            body: {
                 taxon_id: taxonID,
                 ...serializeFilters(filters),
-            }),
+            },
         });
-        if (!response.ok) {
-            const result = await response.json();
-            const detail = result?.detail ?? 'Unknown error';
-            throw new Error(detail);
-        }
-        return (await response.json()) as RawNSValues;
+        if (error) throw new Error(JSON.stringify(error.detail));
+        return data;
     } finally {
         resolveRequest(taxonID, 'getNSMetrics', controller);
     }
@@ -59,16 +48,11 @@ export async function getNSMetrics(
 
 // Logic for loading backbone structure into browser
 export async function loadBackbone() {
-    const url = 'server/taxon/get_backbone';
     try {
-        const response = await fetch(url, {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' },
-        });
-        if (!response.ok) {
-            throw new Error(`Response status: ${response.status}`);
-        }
-        const tree: BackboneNode[] = await response.json();
+        const { data, error } = await api.GET('/taxon/get_backbone', {});
+        if (error) throw new Error(JSON.stringify(error.detail));
+
+        const tree: BackboneNode[] = await data;
 
         if (tree) {
             const taxaMap = new Map(tree.map((node) => [node.taxonID, node]));
@@ -86,22 +70,17 @@ export async function loadBackbone() {
 export async function getQualifiedTaxa(
     filters: Partial<FiltersState>,
     signal?: AbortSignal
-) {
-    const url = 'server/taxon/get_qualified_taxa';
+): Promise<string[] | null> {
     try {
-        const response = await fetch(url, {
+        const { data, error } = await api.POST('/taxon/get_qualified_taxa', {
             signal,
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
+            body: {
                 taxon_ids: null,
                 ...serializeFilters(filters),
-            }),
+            },
         });
-        if (!response.ok) {
-            throw new Error(`Response status: ${response.status}`);
-        }
-        return await response.json();
+        if (error) throw new Error(JSON.stringify(error.detail));
+        return data;
     } catch (error) {
         console.error(error);
         return null;

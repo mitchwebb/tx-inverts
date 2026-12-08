@@ -3,6 +3,7 @@ from typing import List
 
 from pydantic import BaseModel, ConfigDict, Field, alias_generators
 from backend.constants.taxa import TaxonomicRank
+from backend.models.api import NSRank
 
 
 class TaxonSuggestion(BaseModel):
@@ -15,7 +16,7 @@ class TaxonSuggestion(BaseModel):
     vernacular_names: str | None
     scientific_name_authorship: str | None
     taxon_id: str = Field(alias='taxonID')
-    taxon_rank: str | None
+    taxon_rank: TaxonomicRank | None
     us_invasive: bool | None = Field(alias='uSInvasive')
     taxonomic_status: str | None
 
@@ -39,8 +40,9 @@ class TaxonInfo(BaseModel):
     taxon_rank: TaxonomicRank | None
     us_invasive: bool | None = Field(None, alias='uSInvasive')
     taxonomic_status: str | None
-    ns_rank_state: str | None = Field(None, alias='nSRankState')
-    ns_rank_state_no_inat: str | None = Field(None, alias='nSRankStateNoINat')
+    ns_rank_state: NSRank | None = Field(None, alias='nSRankState')
+    ns_rank_state_no_inat: NSRank | None = Field(
+        None, alias='nSRankStateNoINat')
     kingdom: str | None
     phylum: str | None
     # Aliased for reserved word 'class'
@@ -68,8 +70,9 @@ class BackboneNode(BaseModel):
     taxon_rank: TaxonomicRank | None
     us_invasive: bool | None = Field(None, alias='uSInvasive')
     taxonomic_status: str | None
-    ns_rank_state: str | None = Field(None, alias='nSRankState')
-    ns_rank_state_no_inat: str | None = Field(None, alias='nSRankStateNoINat')
+    ns_rank_state: NSRank | None = Field(None, alias='nSRankState')
+    ns_rank_state_no_inat: NSRank | None = Field(
+        None, alias='nSRankStateNoINat')
     # Aliased for reserved word 'class'
     taxon_class: str | None = Field(None, alias='class')
     order: str | None

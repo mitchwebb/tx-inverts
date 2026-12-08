@@ -2,7 +2,7 @@
     import Layout from './routes/Layout.svelte';
     import './app.css';
     import { taxaTree } from './contexts/TaxaTree';
-    import { datasets } from './contexts/Datasets';
+    import { datasourceTitles } from './contexts/DatasourceTitles';
     import { onMount } from 'svelte';
     import Tooltip from './common/Tooltip.svelte';
     import {
@@ -10,16 +10,19 @@
         setTooltipContext,
     } from './contexts/tooltipContext';
     import { loadBackbone } from './lib/taxa';
-    import { loadDatasets } from './lib/occurrence';
+    import { loadDatasourceTitles } from './lib/occurrence';
 
     // Load taxaTree and datasets structures on mount
     onMount(() => {
         if (!$taxaTree) {
             loadBackbone();
         }
-        if (!$datasets) {
-            loadDatasets();
+        if (!$datasourceTitles) {
+            loadDatasourceTitles();
         }
+        // if (!$datasetVersions) {
+        //     loadDatasetVersions();
+        // }
     });
 
     const tooltipState = $state(initialTooltipState);

@@ -1,26 +1,31 @@
 # Conservation rank related API endpoints
+from re import L
+
+from geojson_pydantic import MultiPolygon
+
 from backend.core.exception_handler import TaxonNotFoundError
 from backend.data_util.taxa_data import taxon_exists
 from backend.db.queries.taxa import get_taxon_rank
 from backend.db.schema.gbif_observations import GBIF_OBSERVATIONS_TABLE
 from backend.db.schema.geometries import TEXAS_GEOMETRY_TABLE
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import JSONResponse
 from backend.data_util.execute_psql_query import execute_psql_query
 from backend.data_util.ranking import calculate_ns_values
 from psycopg import sql
 from backend.db.queries.occurrence import create_occurrence_filter_sql
-from backend.models.api import SingleTaxonObsRequestParams
+from backend.models.api import Polygon, MultiPolygon, SingleTaxonObsRequestParams
 from backend.models.occurrence import OccurrenceFilters
 from backend.core.logging import api_logger
 import json
+
+from backend.models.rankings import NSMetrics
 
 
 ranking_router = APIRouter()
 
 
-@ranking_router.post('/get_ns_metrics', response_class=JSONResponse)
-async def get_ns_metrics(params: SingleTaxonObsRequestParams, request: Request) -> JSONResponse:
+@ranking_router.post('/get_ns_metrics', response_model=NSMetrics)
+async def get_ns_metrics(params: SingleTaxonObsRequestParams, request: Request) -> NSMetrics:
     """
     Get conservation metrics (occurrences, range extent, and area of occupancy) 
     for a given (single) taxon_id with filters
@@ -30,8 +35,7 @@ async def get_ns_metrics(params: SingleTaxonObsRequestParams, request: Request) 
         request (fastapi.Request): FastAPI request object
 
     Returns:
-        JSON response containing NS metrics and current state rank for the taxon,
-        or {'result': None} if no NS values could be calculated.
+        NSMetrics | None
     """
 
     pool = request.app.state.db_pool
@@ -63,12 +67,7 @@ async def get_ns_metrics(params: SingleTaxonObsRequestParams, request: Request) 
             # Calculate various ns_values using filtered observation data
             ns_result = await calculate_ns_values(conn, filters, compute_occurrences)
 
-            # Protect against failed ns_result
-            if not ns_result:
-                return JSONResponse(content={'result': None}, status_code=200)
-
-            # Return results
-            return JSONResponse(content=ns_result)
+            return ns_result
 
     except TaxonNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
@@ -78,8 +77,8 @@ async def get_ns_metrics(params: SingleTaxonObsRequestParams, request: Request) 
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@ranking_router.post('/get_texas_range_extent_geom', response_class=JSONResponse)
-async def get_texas_range_extent_geom(params: SingleTaxonObsRequestParams, request: Request) -> JSONResponse:
+@ranking_router.post('/get_texas_range_extent_geom', response_model=Polygon | MultiPolygon | None)
+async def get_texas_range_extent_geom(params: SingleTaxonObsRequestParams, request: Request) -> Polygon | MultiPolygon | None:
     """
     Get hull geometry representing range extent for a given species' filtered observation data, always filtered to Texas
 
@@ -88,7 +87,7 @@ async def get_texas_range_extent_geom(params: SingleTaxonObsRequestParams, reque
         request (fastapi.Request): FastAPI request object
 
     Returns:
-        JSON response containing range extent geometry, or {'result': None} if no geometry could be calculated.
+        Simple Polygon or MultiPolygon info, or None if no geometry could be calculated.
     """
 
     pool = request.app.state.db_pool
@@ -140,13 +139,13 @@ async def get_texas_range_extent_geom(params: SingleTaxonObsRequestParams, reque
                 occurrence_filter=occurrence_filter
             )
             result = await execute_psql_query(conn, query, fetch='one', dict_cursor=True)
-            if not result:
-                return JSONResponse(content={'range_extent_geom': None}, status_code=200)
 
-            geom_json = result['range_extent_geom']
-            return JSONResponse(content={
-                'range_extent_geom': json.loads(geom_json) if geom_json else None
-            })
+            geom_json = result["range_extent_geom"] if result else None
+
+            if geom_json is None:
+                return None
+
+            return json.loads(geom_json)
 
     except TaxonNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))

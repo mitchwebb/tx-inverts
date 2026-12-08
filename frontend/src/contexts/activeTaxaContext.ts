@@ -1,5 +1,5 @@
 import { getContext, setContext } from 'svelte';
-import type { NSValues, TaxonInfo } from '../types/api';
+import type { DatasourceCount, NSMetrics, TaxonInfo } from '../types/api';
 import { makeIDCollection } from '../util/collection.svelte';
 
 export const activeTaxaStateKey = 'taxa';
@@ -15,15 +15,15 @@ export type ActiveTaxon = {
     lastLoadedID: string | null;
     taxonID: string;
     info: TaxonInfo | null;
-    nSValues: NSValues;
-    datasetCounts: Record<string, number> | null;
+    nSValues: NSMetrics;
+    datasetCounts: DatasourceCount[];
     dateMin: Date | null;
     dateMax: Date | null;
     dateCounts: Record<string, number>[] | null;
 };
 
 // Default state for nSValues
-export const EMPTY_NS_VALUES: NSValues = {
+export const EMPTY_NS_VALUES: NSMetrics = {
     numberOfOccurrences: null,
     rangeExtentKm2: null,
     areaOfOccupancy1Km2Bins: null,
@@ -49,7 +49,7 @@ export const initialTaxonState: ActiveTaxon = {
         rangeExtentKm2: null,
         observationCount: null,
     }, // Values retrieved get_ns_metrics call
-    datasetCounts: null,
+    datasetCounts: [],
     dateMin: null, // Minimum obs date in db
     dateMax: null, // Max obs date in db
     dateCounts: null,
