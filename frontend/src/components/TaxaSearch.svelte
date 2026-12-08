@@ -41,8 +41,8 @@
         // Abort the previous request if there is one
         if (abortController) abortController.abort();
         // Create new AbortController
-        abortController = new AbortController();
-        const signal = abortController.signal;
+        const controller = new AbortController();
+        abortController = controller;
         try {
             // Set is loading
             isLoading = true;
@@ -50,7 +50,7 @@
             const { data, error } = await api.GET(
                 '/taxon/taxon_search_suggest',
                 {
-                    signal,
+                    signal: controller.signal,
                     params: {
                         query: {
                             search_term: inputText,
@@ -64,7 +64,12 @@
             // Ending loading
             suggestions = data;
         } catch (error) {
+            // Superseded by a newer request, not a failure
+            if (controller.signal.aborted) return;
             console.error(error);
+        } finally {
+            // Only the latest request may end loading
+            if (abortController === controller) isLoading = false;
         }
     }
 
