@@ -52,25 +52,26 @@ export const targetFeatureFieldsMap: Partial<Record<string, MapHoverSection>> =
                     label: 'Date',
                     property: 'collection_start_date',
                     transform: (v: string, props: GeoJsonProperties) => {
-                        let start_date = v ? new Date(v) : null;
-                        let date_string = null;
+                        if (!v) return '<span></span>';
 
-                        if (start_date) {
-                            date_string = start_date.toLocaleDateString();
-                        }
+                        const opts: Intl.DateTimeFormatOptions = {
+                            dateStyle: 'medium',
+                            timeZone: 'UTC',
+                        };
+                        const start = new Date(v).toLocaleDateString(
+                            undefined,
+                            opts
+                        );
 
-                        if (props) {
-                            let end_date = props.collection_end_date
-                                ? new Date(props.collection_end_date)
-                                : null;
-                            if (
-                                end_date &&
-                                end_date.getDate() != start_date?.getDate()
-                            ) {
-                                date_string += ` - ${end_date.toLocaleDateString()}`;
-                            }
-                        }
-                        return `<span>${date_string}</span>`;
+                        const endRaw = props?.collection_end_date;
+                        const end = endRaw
+                            ? new Date(endRaw).toLocaleDateString(
+                                  undefined,
+                                  opts
+                              )
+                            : null;
+
+                        return `<span>${end && end !== start ? `${start} - ${end}` : start}</span>`;
                     },
                 },
                 {
