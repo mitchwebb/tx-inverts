@@ -96,6 +96,7 @@
         if (!inputEl) return;
         datepicker = new AirDatepicker(inputEl, {
             locale: localeEn,
+            container: inputEl.parentElement as HTMLElement,
             ...props,
         });
 
