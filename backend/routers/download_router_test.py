@@ -180,19 +180,12 @@ class TestEstimateTSVDownloadSize:
         data = await estimate_tsv_download_size(conn, query)
 
         # Independently pull the same rows to compute the expected estimate
-        sample_query = sql.SQL(
-            "SELECT * FROM ({query}) AS t LIMIT 100").format(query=query)
-        sample = await execute_psql_query(conn, sample_query, fetch='all')
+        rows = await execute_psql_query(conn, query, fetch='all')
+        assert rows
+        tsv = 'gbif_id\n' + ''.join(f'{row[0]}\n' for row in rows)
 
-        df = pd.DataFrame(sample)
-        buf = io.StringIO()
-        df.to_csv(buf, sep='\t', index=False)
-        header_bytes = buf.getvalue().index('\n') + 1
-        avg_row_bytes = (len(buf.getvalue().encode('utf-8')) -
-                         header_bytes) / len(df)
-        expected_size = (data['row_count'] * avg_row_bytes) + header_bytes
-
-        assert data['size_estimate'] == pytest.approx(expected_size)
+        assert data['row_count'] == len(rows)
+        assert data['size_estimate'] == len(tsv.encode('utf-8'))
 
 
 class TestGetRankedTaxaDownload:
