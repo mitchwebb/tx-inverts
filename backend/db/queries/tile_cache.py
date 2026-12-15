@@ -3,8 +3,9 @@ import json
 
 from psycopg import AsyncConnection, sql
 
-from backend.constants.map import PIXELS_PER_GRID, get_meters_per_pixel
+from backend.constants.map import PIXELS_PER_GRID
 from backend.data_util.execute_psql_query import execute_psql_query
+from backend.data_util.map_util import get_meters_per_pixel
 from backend.db.queries.meta_queries import OBSERVATIONS_DATASET
 from backend.db.queries.occurrence import create_occurrence_filter_sql
 from backend.db.schema.dataset_versions import DATA_VERSIONS_TABLE

@@ -12,10 +12,13 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 # Determine backend root
 DEFAULT_BACKEND_ROOT = Path(__file__).resolve().parent.parent
 
+# Delimiter for automatic .env variables
 ENV_NESTED_DELIM = '__'
 
 
 class BaseAppSettings(BaseSettings):
+    """Base settings pulled from env (not development or production specific)"""
+
     # Shared settings
     debug: bool = False
     backend_root: Path = DEFAULT_BACKEND_ROOT
@@ -33,6 +36,7 @@ class BaseAppSettings(BaseSettings):
 
 # Choose the settings class based on the environment
 class DevSettings(BaseAppSettings):
+    """Development-specific app settings"""
     model_config = SettingsConfigDict(
         env_nested_delimiter=ENV_NESTED_DELIM,
         env_file='.env.dev',
@@ -40,6 +44,7 @@ class DevSettings(BaseAppSettings):
 
 
 class ProdSettings(BaseAppSettings):
+    """Production-specific app settings"""
     model_config = SettingsConfigDict(
         env_nested_delimiter=ENV_NESTED_DELIM,
         env_file='.env.prod',

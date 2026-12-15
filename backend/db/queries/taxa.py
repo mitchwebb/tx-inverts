@@ -1,4 +1,4 @@
-# Premade taxon-related queries
+# Pre-made taxon-related queries
 from backend.constants.taxa import TAXON_RANK_ORDER
 from backend.core.exception_handler import InvalidTaxonRankError, TaxonNotFoundError
 from backend.data_util.execute_psql_query import execute_psql_query

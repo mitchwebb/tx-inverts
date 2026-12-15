@@ -4,7 +4,6 @@
     - Includes map toolbar and sidebar
 -->
 <script lang="ts">
-    import { getActiveTaxaContext } from '../../contexts/activeTaxaContext';
     import MapToolbar from '../MapToolbar/MapToolbar.svelte';
     import DefaultPage from '../../common/DefaultPage.svelte';
 </script>

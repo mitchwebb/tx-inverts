@@ -10,8 +10,3 @@ class PostgresSettings(BaseSettings):
     password: str
     host: str = 'localhost'
     port: int = 5432
-
-# Handle pd.na values in psycopg copy statements
-class NADumper(adapt.Dumper):
-    def dump(self, obj):
-        return None  # tells psycopg to emit NULL

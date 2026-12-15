@@ -1,8 +1,6 @@
 
 # Shapefile information and column names maps (from file names to database names)
-
 from pydantic import BaseModel, ConfigDict
-
 from backend.constants.paths import SHAPEFILE_PATHS
 from backend.db.schema.base_table import DBTable
 from backend.db.schema.geometries import TEXAS_COUNTIES_TABLE, TEXAS_GEOMETRY_TABLE, TEXAS_PARKS_TABLE
@@ -29,7 +27,6 @@ TX_COL_MAP = {
 # Class for storing geometry layer configuration info (facilitates db table creation)
 class GeometryLayerConfig(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
-
     path: str
     table: DBTable
     col_map: dict[str, str]

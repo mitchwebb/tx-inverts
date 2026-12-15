@@ -1,6 +1,6 @@
 <!--
     @component
-    - The main map component for the site (using mapbox)
+    - The main map component for the site (using Mapbox)
     - This component is a bear, but there is a lot of internally-important map logic
 -->
 <script module lang="ts">
