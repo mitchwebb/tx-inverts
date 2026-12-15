@@ -1,8 +1,8 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, RootModel, alias_generators
-from typing import Any, Literal, List, TypeAlias
+from pydantic import BaseModel, ConfigDict, alias_generators
+from typing import Literal, List
 
 # Literal type for possible NSRanks
 NSRank = Literal['x', 'h', '1', '2', '3', '4', '5', 'u']
@@ -132,3 +132,13 @@ class Polygon(BaseModel):
 class MultiPolygon(BaseModel):
     type: Literal['MultiPolygon']
     coordinates: list[list[list[list[float]]]]
+
+
+class DatasetVersionInfo(BaseModel):
+    model_config = ConfigDict(
+        alias_generator=alias_generators.to_camel,
+        populate_by_name=True
+    )
+    dataset_name: str
+    last_updated_at: datetime
+    doi: str

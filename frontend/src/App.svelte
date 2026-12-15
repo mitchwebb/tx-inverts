@@ -3,6 +3,7 @@
     import './app.css';
     import { taxaTree } from './contexts/TaxaTree';
     import { datasourceTitles } from './contexts/DatasourceTitles';
+    import {datasetVersions} from './contexts/DatasetVersions';
     import { onMount } from 'svelte';
     import Tooltip from './common/Tooltip.svelte';
     import {
@@ -11,6 +12,7 @@
     } from './contexts/tooltipContext';
     import { loadBackbone } from './lib/taxa';
     import { loadDatasourceTitles } from './lib/occurrence';
+    import { loadDatasetVersions } from './lib/meta';
 
     // Load taxaTree and datasets structures on mount
     onMount(() => {
@@ -20,9 +22,9 @@
         if (!$datasourceTitles) {
             loadDatasourceTitles();
         }
-        // if (!$datasetVersions) {
-        //     loadDatasetVersions();
-        // }
+        if (!$datasetVersions) {
+            loadDatasetVersions();
+        }
     });
 
     const tooltipState = $state(initialTooltipState);

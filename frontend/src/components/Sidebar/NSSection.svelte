@@ -20,6 +20,7 @@
     import Dropdown from '../../common/Dropdown.svelte';
     import Foldout from '../../common/Foldout.svelte';
     import { getSidebarContext } from '../../contexts/sidebarContext';
+    import { datasetVersions } from '../../contexts/DatasetVersions';
 
     type NSSectionProps = {
         activeTaxon: ActiveTaxon;
@@ -271,11 +272,32 @@
                     </div>
                 {/if}
             </div>
+            {#if $datasetVersions?.['observations']?.['doi']}
+                <div id='gbif-observations-attribution'>
+                    <div>Occurrence data derived from GBIF</div>
+                    <div>See 
+                        <a 
+                            href='/about/txinverts#about-our-data-section' 
+                            onclick={(e) => { 
+                                e.preventDefault(); 
+                                routerContext.navigate('/about/txinverts#about-our-data-section'); 
+                            }}>
+                                About Page
+                        </a> 
+                        for more info
+                    </div>
+                </div>
+            {/if}
         </div>
     </div>
 </Foldout>
 
 <style>
+    #gbif-observations-attribution {
+        margin-top: .5rem;
+        font-size: .8rem;
+        opacity: .8;
+    }
     #ns-metrics-section {
         display: flex;
         flex-direction: column;

@@ -12,6 +12,7 @@ from backend.routers.taxon_router import taxon_router
 from backend.routers.ranking_router import ranking_router
 from backend.routers.download_router import download_router
 from backend.routers.region_router import region_router
+from backend.routers.versions_router import db_versions_router
 from backend.config import get_settings
 from psycopg_pool import AsyncConnectionPool
 from fastapi.middleware.cors import CORSMiddleware
@@ -85,6 +86,7 @@ app.include_router(taxon_router, prefix='/taxon')
 app.include_router(ranking_router, prefix='/ranking')
 app.include_router(download_router, prefix='/download')
 app.include_router(region_router, prefix='/region')
+app.include_router(db_versions_router, prefix='/versions')
 
 # Register exception handler
 app.add_exception_handler(APIError, api_error_handler)

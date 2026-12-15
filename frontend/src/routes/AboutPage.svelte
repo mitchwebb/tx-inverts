@@ -8,6 +8,7 @@
     import { getRouterContext } from '../contexts/routerContext';
     import { openModal } from '../lib/modal.svelte';
     import RangeExtentModal from '../common/Modals/RangeExtentModal.svelte';
+    import { datasetVersions } from '../contexts/DatasetVersions';
 
     const modalContext = getModalContext();
     const routerContext = getRouterContext();
@@ -144,8 +145,19 @@
                 1000 meter uncertainty radius.
             </p>
         </div>
-        <div class="about-page-section">
-            <h3 class="about-page-subheader">Our Data</h3>
+        <div id="about-our-data-section" class="about-page-section">
+            <h3 class="about-page-subheader">Our Observation Data</h3>
+            {#if $datasetVersions?.['observations']}
+                {@const obsInfo = $datasetVersions?.['observations']}
+                <div id="observation-data-citation" class="data-citation">
+                    <div>
+                        Last Updated: {new Date(obsInfo.lastUpdatedAt).toLocaleDateString()}
+                    </div>
+                    <div>
+                        Original Dataset DOI: <a href="https://doi.org/{obsInfo.doi}" target="_blank">https://doi.org/{obsInfo.doi}</a>
+                    </div>
+                </div>
+            {/if}
             <p>
                 Texas Inverts was built upon public observation data collected
                 by universities and institutions in the US, as well as data from
@@ -199,6 +211,17 @@
         </div>
         <div id="about-backbone-section" class="about-page-section">
             <h3 class="about-page-subheader">Our Taxonomic Backbone</h3>
+            {#if $datasetVersions?.['backbone']}
+                {@const backboneInfo = $datasetVersions?.['backbone']}
+                <div id="backbone-data-citation" class="data-citation">
+                    <div>
+                        Last Updated: {new Date(backboneInfo.lastUpdatedAt).toLocaleDateString()}
+                    </div>
+                    <div>
+                        Original Dataset DOI: <a href="https://doi.org/{backboneInfo.doi}" target="_blank">https://doi.org/{backboneInfo.doi}</a>
+                    </div>
+                </div>
+            {/if}
             <div id="about-taxa-diagram">
                 <TaxonPyramid />
             </div>
@@ -238,6 +261,11 @@
 </div>
 
 <style>
+    .data-citation {
+        font-size: .8rem;
+        font-weight: 300;
+        margin-bottom: 1rem;
+    }
     #welcome-banner-wrapper {
         border-radius: 3px;
         margin: 1rem 0;

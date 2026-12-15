@@ -66,7 +66,6 @@
     } from '../constants/sidebarFilters';
     import { abortAllIDRequests } from '../lib/requestRegistry';
     import { countActiveFilters } from '../lib/filters.svelte';
-    import { dataset } from '../contexts/DatasetVersions';
 
     // INITIALIZE CONTEXTS //
 

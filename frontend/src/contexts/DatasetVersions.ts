@@ -1,9 +1,11 @@
 import { writable } from 'svelte/store';
+import { type DatasetVersion } from '../types/api';
 
-export type DatasetKey = string;
+type DatasetName = DatasetVersion['datasetName'];
 
-export type DatasetInfo = {
-    datasetTitle: string;
-};
+type DatasetVersionInfo = Omit<DatasetVersion, 'datasetName'>;
 
-export const dataset = writable<Record<DatasetKey, DatasetInfo> | null>(null);
+export const datasetVersions = writable<Record<
+    DatasetName,
+    DatasetVersionInfo
+> | null>(null);
