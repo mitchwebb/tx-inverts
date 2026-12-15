@@ -1,20 +1,24 @@
 // Helper functions for dealing with our big, flat, taxaTree
 
-import type { BackboneNode } from '../types/api';
-import type { TaxonomicRank } from '../types/taxa';
+import type { BackboneNode, TaxonomicRank } from '../types/api';
+
+// BackboneNode with new effectiveParentID, allowing empty parent taxa to be skipped in our structure
+export type ParsedBackboneNode = BackboneNode & {
+    effectiveParentID: string | null;
+};
 
 // Create nested visible notes for render (dependent on the list of ranks we're currently allowing to show)
 export function getVisibleNodes(
     flatMap: Map<string, BackboneNode>,
     openSet: Set<string>,
     allowedRanks: Set<TaxonomicRank>
-): BackboneNode[] {
-    const visible: BackboneNode[] = [];
+): ParsedBackboneNode[] {
+    const visible: ParsedBackboneNode[] = [];
     const childrenByParent = getNestedTree(flatMap);
 
     function addChildren(parentID: string, effectiveParentID: string | null) {
         // Collect every node that appear at this level
-        const promoted: BackboneNode[] = [];
+        const promoted: ParsedBackboneNode[] = [];
 
         for (const child of childrenByParent[parentID] || []) {
             if (child.taxonRank !== null && allowedRanks.has(child.taxonRank)) {
@@ -32,7 +36,7 @@ export function getVisibleNodes(
         }
 
         // Sort nodes alphabetically, putting nulls at the end
-        function sortNodes(nodes: BackboneNode[]): BackboneNode[] {
+        function sortNodes(nodes: ParsedBackboneNode[]): ParsedBackboneNode[] {
             return nodes.sort((a, b) => {
                 const aName = a.canonicalName ?? a.scientificName;
                 const bName = b.canonicalName ?? b.scientificName;
@@ -56,7 +60,7 @@ export function getVisibleNodes(
         function collectPromotedChildren(
             parentID: string,
             effectiveParentID: string | null,
-            result: BackboneNode[]
+            result: ParsedBackboneNode[]
         ) {
             for (const child of childrenByParent[parentID] || []) {
                 if (
@@ -100,7 +104,7 @@ export function getNestedTree(
         if (!childrenByParent[parentID]) {
             childrenByParent[parentID] = [];
         }
-        childrenByParent[parentID].push(node);
+        childrenByParent[parentID]?.push(node);
     }
 
     return childrenByParent;

@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/occurrence/get_datasources": {
+    '/occurrence/get_datasources': {
         parameters: {
             query?: never;
             header?: never;
@@ -15,7 +15,7 @@ export interface paths {
          * Get Datasources
          * @description Get list of ALL datasets found in gbif_dataset_meta table
          */
-        get: operations["get_datasources_occurrence_get_datasources_get"];
+        get: operations['get_datasources_occurrence_get_datasources_get'];
         put?: never;
         post?: never;
         delete?: never;
@@ -24,7 +24,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/occurrence/get_dataset_counts": {
+    '/occurrence/get_dataset_counts': {
         parameters: {
             query?: never;
             header?: never;
@@ -44,14 +44,14 @@ export interface paths {
          *     Returns:
          *         list[DatasetCount]: Array of {dataset_key: str, count: int} for each involved dataset.
          */
-        post: operations["get_dataset_counts_occurrence_get_dataset_counts_post"];
+        post: operations['get_dataset_counts_occurrence_get_dataset_counts_post'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/occurrence/get_observation_dates": {
+    '/occurrence/get_observation_dates': {
         parameters: {
             query?: never;
             header?: never;
@@ -71,14 +71,14 @@ export interface paths {
          *     Returns:
          *         dict[str, date | None] | None: dict of 'min_date' and 'max_date' with corresponding dates or None values. Returns none if no results.
          */
-        post: operations["get_observation_dates_occurrence_get_observation_dates_post"];
+        post: operations['get_observation_dates_occurrence_get_observation_dates_post'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/occurrence/get_date_counts": {
+    '/occurrence/get_date_counts': {
         parameters: {
             query?: never;
             header?: never;
@@ -88,14 +88,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Get Date Counts */
-        post: operations["get_date_counts_occurrence_get_date_counts_post"];
+        post: operations['get_date_counts_occurrence_get_date_counts_post'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/occurrence/tiles/{z}/{x}/{y}.mvt": {
+    '/occurrence/tiles/{z}/{x}/{y}.mvt': {
         parameters: {
             query?: never;
             header?: never;
@@ -125,7 +125,7 @@ export interface paths {
          *         A protobuf-encoded MVT tile. Returns an empty response if no
          *             observations fall within the requested tile bounds.
          */
-        get: operations["get_tile_occurrence_tiles__z___x___y__mvt_get"];
+        get: operations['get_tile_occurrence_tiles__z___x___y__mvt_get'];
         put?: never;
         post?: never;
         delete?: never;
@@ -134,7 +134,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/taxon/taxon_search_suggest": {
+    '/taxon/taxon_search_suggest': {
         parameters: {
             query?: never;
             header?: never;
@@ -158,7 +158,7 @@ export interface paths {
          *         list[TaxonSuggestion]: List of taxon suggestions (scientific_name, canonical_name, taxon_id, taxon_rank, us_invasive, taxonomic_status)
          *             ordered alphabetically
          */
-        get: operations["search_taxon_taxon_taxon_search_suggest_get"];
+        get: operations['search_taxon_taxon_taxon_search_suggest_get'];
         put?: never;
         post?: never;
         delete?: never;
@@ -167,7 +167,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/taxon/get_taxon_info": {
+    '/taxon/get_taxon_info': {
         parameters: {
             query?: never;
             header?: never;
@@ -207,7 +207,7 @@ export interface paths {
          *                 vernacularNames,
          *             of retrieved species
          */
-        get: operations["get_taxon_info_taxon_get_taxon_info_get"];
+        get: operations['get_taxon_info_taxon_get_taxon_info_get'];
         put?: never;
         post?: never;
         delete?: never;
@@ -216,7 +216,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/taxon/get_backbone": {
+    '/taxon/get_backbone': {
         parameters: {
             query?: never;
             header?: never;
@@ -238,7 +238,7 @@ export interface paths {
          *             A list of taxon information, used for creating/navigating/displaying
          *             taxaTree on frontend
          */
-        get: operations["get_backbone_taxon_get_backbone_get"];
+        get: operations['get_backbone_taxon_get_backbone_get'];
         put?: never;
         post?: never;
         delete?: never;
@@ -247,7 +247,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/taxon/get_qualified_taxa": {
+    '/taxon/get_qualified_taxa': {
         parameters: {
             query?: never;
             header?: never;
@@ -268,14 +268,14 @@ export interface paths {
          *     Returns:
          *         list[str]: List of qualified taxon ids
          */
-        post: operations["get_qualified_taxa_taxon_get_qualified_taxa_post"];
+        post: operations['get_qualified_taxa_taxon_get_qualified_taxa_post'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/ranking/get_ns_metrics": {
+    '/ranking/get_ns_metrics': {
         parameters: {
             query?: never;
             header?: never;
@@ -296,14 +296,14 @@ export interface paths {
          *     Returns:
          *         NSMetrics | None
          */
-        post: operations["get_ns_metrics_ranking_get_ns_metrics_post"];
+        post: operations['get_ns_metrics_ranking_get_ns_metrics_post'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/ranking/get_texas_range_extent_geom": {
+    '/ranking/get_texas_range_extent_geom': {
         parameters: {
             query?: never;
             header?: never;
@@ -323,14 +323,14 @@ export interface paths {
          *     Returns:
          *         Simple Polygon or MultiPolygon info, or None if no geometry could be calculated.
          */
-        post: operations["get_texas_range_extent_geom_ranking_get_texas_range_extent_geom_post"];
+        post: operations['get_texas_range_extent_geom_ranking_get_texas_range_extent_geom_post'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/download/get_ranked_taxa_download": {
+    '/download/get_ranked_taxa_download': {
         parameters: {
             query?: never;
             header?: never;
@@ -353,14 +353,14 @@ export interface paths {
          *     Returns:
          *         StreamingResponse of the TSV, or a dict with size_estimate and row_count.
          */
-        post: operations["get_ranked_taxa_download_download_get_ranked_taxa_download_post"];
+        post: operations['get_ranked_taxa_download_download_get_ranked_taxa_download_post'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/region/get_region_info": {
+    '/region/get_region_info': {
         parameters: {
             query?: never;
             header?: never;
@@ -377,7 +377,7 @@ export interface paths {
          *     Returns:
          *         A dict with keys: id, region_type, name.
          */
-        get: operations["get_region_info_region_get_region_info_get"];
+        get: operations['get_region_info_region_get_region_info_get'];
         put?: never;
         post?: never;
         delete?: never;
@@ -386,7 +386,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/region/search_counties": {
+    '/region/search_counties': {
         parameters: {
             query?: never;
             header?: never;
@@ -397,7 +397,7 @@ export interface paths {
          * Search Counties
          * @description Using a search term, search through counties table by county name (case insensitive)
          */
-        get: operations["search_counties_region_search_counties_get"];
+        get: operations['search_counties_region_search_counties_get'];
         put?: never;
         post?: never;
         delete?: never;
@@ -406,7 +406,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/region/search_parks": {
+    '/region/search_parks': {
         parameters: {
             query?: never;
             header?: never;
@@ -417,7 +417,27 @@ export interface paths {
          * Search Parks
          * @description Using a search term, search through parks table by park name (case insensitive)
          */
-        get: operations["search_parks_region_search_parks_get"];
+        get: operations['search_parks_region_search_parks_get'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/versions/get_dataset_versions': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Dataset Versions
+         * @description Get dataset version info (including time last updated and DOI) for our occurrence and backbone datasets.
+         */
+        get: operations['get_dataset_versions_versions_get_dataset_versions_get'];
         put?: never;
         post?: never;
         delete?: never;
@@ -442,15 +462,19 @@ export interface components {
             scientificNameAuthorship: string | null;
             /** Parentnameusageid */
             parentNameUsageID?: string | null;
-            taxonRank: components["schemas"]["TaxonomicRank"] | null;
+            taxonRank: components['schemas']['TaxonomicRank'] | null;
             /** Usinvasive */
             uSInvasive?: boolean | null;
             /** Taxonomicstatus */
             taxonomicStatus: string | null;
             /** Nsrankstate */
-            nSRankState?: ("x" | "h" | "1" | "2" | "3" | "4" | "5" | "u") | null;
+            nSRankState?:
+                | ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u')
+                | null;
             /** Nsrankstatenoinat */
-            nSRankStateNoINat?: ("x" | "h" | "1" | "2" | "3" | "4" | "5" | "u") | null;
+            nSRankStateNoINat?:
+                | ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u')
+                | null;
             /** Class */
             class?: string | null;
             /** Order */
@@ -511,6 +535,18 @@ export interface components {
             /** Datasettitle */
             datasetTitle: string;
         };
+        /** DatasetVersionInfo */
+        DatasetVersionInfo: {
+            /** Datasetname */
+            datasetName: string;
+            /**
+             * Lastupdatedat
+             * Format: date-time
+             */
+            lastUpdatedAt: string;
+            /** Doi */
+            doi: string;
+        };
         /** DownloadRequestParams */
         DownloadRequestParams: {
             /** Datasets */
@@ -531,7 +567,7 @@ export interface components {
             /** Taxon Rank */
             taxon_rank?: string | null;
             /** Ns Ranks */
-            ns_ranks?: ("x" | "h" | "1" | "2" | "3" | "4" | "5" | "u")[] | null;
+            ns_ranks?: ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u')[] | null;
             /** Taxon Ids */
             taxon_ids: string[] | null;
             /**
@@ -561,7 +597,7 @@ export interface components {
              * Type
              * @constant
              */
-            type: "MultiPolygon";
+            type: 'MultiPolygon';
             /** Coordinates */
             coordinates: number[][][][];
         };
@@ -585,7 +621,7 @@ export interface components {
             /** Taxon Rank */
             taxon_rank?: string | null;
             /** Ns Ranks */
-            ns_ranks?: ("x" | "h" | "1" | "2" | "3" | "4" | "5" | "u")[] | null;
+            ns_ranks?: ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u')[] | null;
             /** Taxon Ids */
             taxon_ids: string[] | null;
         };
@@ -637,7 +673,7 @@ export interface components {
              * Type
              * @constant
              */
-            type: "Polygon";
+            type: 'Polygon';
             /** Coordinates */
             coordinates: number[][][];
         };
@@ -670,7 +706,7 @@ export interface components {
             /** Taxon Rank */
             taxon_rank?: string | null;
             /** Ns Ranks */
-            ns_ranks?: ("x" | "h" | "1" | "2" | "3" | "4" | "5" | "u")[] | null;
+            ns_ranks?: ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u')[] | null;
             /** Taxon Id */
             taxon_id: string | null;
         };
@@ -690,15 +726,19 @@ export interface components {
             canonicalName: string | null;
             /** Scientificname */
             scientificName: string | null;
-            taxonRank: components["schemas"]["TaxonomicRank"] | null;
+            taxonRank: components['schemas']['TaxonomicRank'] | null;
             /** Usinvasive */
             uSInvasive?: boolean | null;
             /** Taxonomicstatus */
             taxonomicStatus: string | null;
             /** Nsrankstate */
-            nSRankState?: ("x" | "h" | "1" | "2" | "3" | "4" | "5" | "u") | null;
+            nSRankState?:
+                | ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u')
+                | null;
             /** Nsrankstatenoinat */
-            nSRankStateNoINat?: ("x" | "h" | "1" | "2" | "3" | "4" | "5" | "u") | null;
+            nSRankStateNoINat?:
+                | ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u')
+                | null;
             /** Kingdom */
             kingdom: string | null;
             /** Phylum */
@@ -730,14 +770,45 @@ export interface components {
             scientificNameAuthorship: string | null;
             /** Taxonid */
             taxonID: string;
-            taxonRank: components["schemas"]["TaxonomicRank"] | null;
+            taxonRank: components['schemas']['TaxonomicRank'] | null;
             /** Usinvasive */
             uSInvasive: boolean | null;
             /** Taxonomicstatus */
             taxonomicStatus: string | null;
         };
         /** @enum {string} */
-        TaxonomicRank: "kingdom" | "phylum" | "subphylum" | "superclass" | "class" | "subclass" | "infraclass" | "subterclass" | "superorder" | "order" | "suborder" | "infraorder" | "parvorder" | "nanorder" | "series zoology" | "section zoology" | "subsection zoology" | "superfamily" | "epifamily" | "family" | "subfamily" | "supertribe" | "tribe" | "subtribe" | "infratribe" | "genus" | "subgenus" | "species" | "subspecies" | "variety" | "form";
+        TaxonomicRank:
+            | 'kingdom'
+            | 'phylum'
+            | 'subphylum'
+            | 'superclass'
+            | 'class'
+            | 'subclass'
+            | 'infraclass'
+            | 'subterclass'
+            | 'superorder'
+            | 'order'
+            | 'suborder'
+            | 'infraorder'
+            | 'parvorder'
+            | 'nanorder'
+            | 'series zoology'
+            | 'section zoology'
+            | 'subsection zoology'
+            | 'superfamily'
+            | 'epifamily'
+            | 'family'
+            | 'subfamily'
+            | 'supertribe'
+            | 'tribe'
+            | 'subtribe'
+            | 'infratribe'
+            | 'genus'
+            | 'subgenus'
+            | 'species'
+            | 'subspecies'
+            | 'variety'
+            | 'form';
     };
     responses: never;
     parameters: never;
@@ -762,7 +833,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DatasetInfo"][];
+                    'application/json': components['schemas']['DatasetInfo'][];
                 };
             };
             /** @description Default Response */
@@ -771,7 +842,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    'application/json': components['schemas']['ErrorResponse'];
                 };
             };
         };
@@ -785,7 +856,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DatasetCountParams"];
+                'application/json': components['schemas']['DatasetCountParams'];
             };
         };
         responses: {
@@ -795,7 +866,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DatasetCount"][];
+                    'application/json': components['schemas']['DatasetCount'][];
                 };
             };
             /** @description Default Response */
@@ -804,7 +875,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    'application/json': components['schemas']['ErrorResponse'];
                 };
             };
         };
@@ -818,7 +889,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SingleTaxonObsRequestParams"];
+                'application/json': components['schemas']['SingleTaxonObsRequestParams'];
             };
         };
         responses: {
@@ -828,7 +899,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ObservationDate"] | null;
+                    'application/json':
+                        | components['schemas']['ObservationDate']
+                        | null;
                 };
             };
             /** @description Default Response */
@@ -837,7 +910,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    'application/json': components['schemas']['ErrorResponse'];
                 };
             };
         };
@@ -851,7 +924,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SingleTaxonObsRequestParams"];
+                'application/json': components['schemas']['SingleTaxonObsRequestParams'];
             };
         };
         responses: {
@@ -861,7 +934,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MonthlyCount"][];
+                    'application/json': components['schemas']['MonthlyCount'][];
                 };
             };
             /** @description Default Response */
@@ -870,7 +943,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    'application/json': components['schemas']['ErrorResponse'];
                 };
             };
         };
@@ -909,7 +982,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    'application/json': components['schemas']['ErrorResponse'];
                 };
             };
         };
@@ -932,7 +1005,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TaxonSuggestion"][];
+                    'application/json': components['schemas']['TaxonSuggestion'][];
                 };
             };
             /** @description Default Response */
@@ -941,7 +1014,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    'application/json': components['schemas']['ErrorResponse'];
                 };
             };
         };
@@ -963,7 +1036,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TaxonInfo"];
+                    'application/json': components['schemas']['TaxonInfo'];
                 };
             };
             /** @description Default Response */
@@ -972,7 +1045,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    'application/json': components['schemas']['ErrorResponse'];
                 };
             };
         };
@@ -992,7 +1065,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BackboneNode"][];
+                    'application/json': components['schemas']['BackboneNode'][];
                 };
             };
             /** @description Default Response */
@@ -1001,7 +1074,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    'application/json': components['schemas']['ErrorResponse'];
                 };
             };
         };
@@ -1015,7 +1088,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MultiTaxaObsRequestParams"];
+                'application/json': components['schemas']['MultiTaxaObsRequestParams'];
             };
         };
         responses: {
@@ -1025,7 +1098,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": string[];
+                    'application/json': string[];
                 };
             };
             /** @description Default Response */
@@ -1034,7 +1107,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    'application/json': components['schemas']['ErrorResponse'];
                 };
             };
         };
@@ -1048,7 +1121,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SingleTaxonObsRequestParams"];
+                'application/json': components['schemas']['SingleTaxonObsRequestParams'];
             };
         };
         responses: {
@@ -1058,7 +1131,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NSMetrics"];
+                    'application/json': components['schemas']['NSMetrics'];
                 };
             };
             /** @description Default Response */
@@ -1067,7 +1140,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    'application/json': components['schemas']['ErrorResponse'];
                 };
             };
         };
@@ -1081,7 +1154,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SingleTaxonObsRequestParams"];
+                'application/json': components['schemas']['SingleTaxonObsRequestParams'];
             };
         };
         responses: {
@@ -1091,7 +1164,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Polygon"] | components["schemas"]["MultiPolygon"] | null;
+                    'application/json':
+                        | components['schemas']['Polygon']
+                        | components['schemas']['MultiPolygon']
+                        | null;
                 };
             };
             /** @description Default Response */
@@ -1100,7 +1176,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    'application/json': components['schemas']['ErrorResponse'];
                 };
             };
         };
@@ -1114,7 +1190,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DownloadRequestParams"];
+                'application/json': components['schemas']['DownloadRequestParams'];
             };
         };
         responses: {
@@ -1124,7 +1200,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    'application/json': unknown;
                 };
             };
             /** @description Default Response */
@@ -1133,7 +1209,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    'application/json': components['schemas']['ErrorResponse'];
                 };
             };
         };
@@ -1155,7 +1231,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RegionInfo"];
+                    'application/json': components['schemas']['RegionInfo'];
                 };
             };
             /** @description Default Response */
@@ -1164,7 +1240,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    'application/json': components['schemas']['ErrorResponse'];
                 };
             };
         };
@@ -1186,7 +1262,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CountySuggestion"][];
+                    'application/json': components['schemas']['CountySuggestion'][];
                 };
             };
             /** @description Default Response */
@@ -1195,7 +1271,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    'application/json': components['schemas']['ErrorResponse'];
                 };
             };
         };
@@ -1217,7 +1293,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ParkSuggestion"][];
+                    'application/json': components['schemas']['ParkSuggestion'][];
                 };
             };
             /** @description Default Response */
@@ -1226,9 +1302,104 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    'application/json': components['schemas']['ErrorResponse'];
+                };
+            };
+        };
+    };
+    get_dataset_versions_versions_get_dataset_versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['DatasetVersionInfo'][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['ErrorResponse'];
                 };
             };
         };
     };
 }
+type FlattenedDeepRequired<T> = {
+    [K in keyof T]-?: FlattenedDeepRequired<
+        T[K] extends unknown[] | undefined | null
+            ? Extract<T[K], unknown[]>[number]
+            : T[K]
+    >;
+};
+type ReadonlyArray<T> = [Exclude<T, undefined>] extends [unknown[]]
+    ? Readonly<Exclude<T, undefined>>
+    : Readonly<Exclude<T, undefined>[]>;
+export const backboneNodeNSRankStateAnyOf0Values: ReadonlyArray<
+    FlattenedDeepRequired<components>['schemas']['BackboneNode']['nSRankState']
+> = ['x', 'h', '1', '2', '3', '4', '5', 'u'];
+export const backboneNodeNSRankStateNoINatAnyOf0Values: ReadonlyArray<
+    FlattenedDeepRequired<components>['schemas']['BackboneNode']['nSRankStateNoINat']
+> = ['x', 'h', '1', '2', '3', '4', '5', 'u'];
+export const downloadRequestParamsNs_ranksAnyOf0Values: ReadonlyArray<
+    FlattenedDeepRequired<components>['schemas']['DownloadRequestParams']['ns_ranks']
+> = ['x', 'h', '1', '2', '3', '4', '5', 'u'];
+export const multiTaxaObsRequestParamsNs_ranksAnyOf0Values: ReadonlyArray<
+    FlattenedDeepRequired<components>['schemas']['MultiTaxaObsRequestParams']['ns_ranks']
+> = ['x', 'h', '1', '2', '3', '4', '5', 'u'];
+export const singleTaxonObsRequestParamsNs_ranksAnyOf0Values: ReadonlyArray<
+    FlattenedDeepRequired<components>['schemas']['SingleTaxonObsRequestParams']['ns_ranks']
+> = ['x', 'h', '1', '2', '3', '4', '5', 'u'];
+export const taxonInfoNSRankStateAnyOf0Values: ReadonlyArray<
+    FlattenedDeepRequired<components>['schemas']['TaxonInfo']['nSRankState']
+> = ['x', 'h', '1', '2', '3', '4', '5', 'u'];
+export const taxonInfoNSRankStateNoINatAnyOf0Values: ReadonlyArray<
+    FlattenedDeepRequired<components>['schemas']['TaxonInfo']['nSRankStateNoINat']
+> = ['x', 'h', '1', '2', '3', '4', '5', 'u'];
+export const taxonomicRankValues: ReadonlyArray<
+    FlattenedDeepRequired<components>['schemas']['TaxonomicRank']
+> = [
+    'kingdom',
+    'phylum',
+    'subphylum',
+    'superclass',
+    'class',
+    'subclass',
+    'infraclass',
+    'subterclass',
+    'superorder',
+    'order',
+    'suborder',
+    'infraorder',
+    'parvorder',
+    'nanorder',
+    'series zoology',
+    'section zoology',
+    'subsection zoology',
+    'superfamily',
+    'epifamily',
+    'family',
+    'subfamily',
+    'supertribe',
+    'tribe',
+    'subtribe',
+    'infratribe',
+    'genus',
+    'subgenus',
+    'species',
+    'subspecies',
+    'variety',
+    'form',
+];

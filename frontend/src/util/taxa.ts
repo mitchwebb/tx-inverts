@@ -1,5 +1,5 @@
 import { italicizedRanks, type ItalicizedRank } from '../constants/taxa';
-import type { TaxonomicRank } from '../types/taxa';
+import type { TaxonomicRank } from '../types/api';
 
 /**
  * Helper to check if a provided value is a member of italicizedRanks
@@ -8,7 +8,7 @@ import type { TaxonomicRank } from '../types/taxa';
  * @returns
  */
 export function isItalicizedRank(
-    value: TaxonomicRank | null
+    value: string | null
 ): value is ItalicizedRank {
     return (
         typeof value === 'string' &&

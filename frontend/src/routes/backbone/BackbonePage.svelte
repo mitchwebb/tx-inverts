@@ -10,13 +10,15 @@
     import { tick, untrack } from 'svelte';
     import MagnifyIcon from '../../assets/MagnifyIcon.svelte';
     import { capitalizeWords } from '../../util/textHelpers';
-    import { isItalicizedRank } from '../../util/taxa';
     import LoadingIcon from '../../assets/LoadingIcon.svelte';
     import InvasiveIcon from '../../common/InvasiveIcon.svelte';
-    import { getVisibleNodes } from '../../util/taxonNodes';
+    import {
+        getVisibleNodes,
+        type ParsedBackboneNode,
+    } from '../../util/taxonNodes';
     import { getFiltersContext } from '../../contexts/filtersContext';
     import DefaultPage from '../../common/DefaultPage.svelte';
-    import { RANK_ORDER, type TaxonomicRank } from '../../types/taxa';
+    import { RANK_ORDER } from '../../types/taxa';
     import InfoButton from '../../common/InfoButton.svelte';
     import NameAndAuthorship from '../../common/NameAndAuthorship.svelte';
     import { getTooltipContext } from '../../contexts/tooltipContext';
@@ -25,12 +27,15 @@
     } from '../../common/CheckboxInput.svelte';
     import { toggleArrayValue } from '../../util/toggleArrayValue';
     import { sortRankOrder } from '../../util/backbone_util';
-    import type { BackboneNode } from '../../types/api';
+    import type { BackboneNode, TaxonomicRank } from '../../types/api';
     import { defaultOpenTaxa } from '../../constants/backboneConstants';
+    import { datasetVersions } from '../../contexts/DatasetVersions';
+    import { getRouterContext } from '../../contexts/routerContext';
 
     const taxaContext = getActiveTaxaContext();
     const filtersContext = getFiltersContext();
     const tooltipContext = getTooltipContext();
+    const routerContext = getRouterContext();
 
     // List of ranks shown in tree (adjustable)
     let allowedRanks: TaxonomicRank[] = $state([
@@ -60,7 +65,7 @@
 
     let initialTaxonOpened: boolean = $state(false);
 
-    let visibleNodes: BackboneNode[] = $state.raw([]);
+    let visibleNodes: ParsedBackboneNode[] = $state.raw([]);
 
     function handleHeaderClick(e: MouseEvent | KeyboardEvent) {
         if (!e.currentTarget) return;
@@ -366,12 +371,11 @@
                 <!-- Make sure parent node was found, then get rank index -->
                 {@const parentRank =
                     parentIndex >= 0
-                        ? visibleNodes[parentIndex].taxonRank
+                        ? visibleNodes[parentIndex]?.taxonRank
                         : null}
-                {@const parentCol =
-                    parentRank !== null
-                        ? allowedRanks.indexOf(parentRank) + 1
-                        : null}
+                {@const parentCol = parentRank
+                    ? allowedRanks.indexOf(parentRank) + 1
+                    : null}
                 <!-- Get current column -->
                 {@const nodeCol =
                     node.taxonRank !== null
@@ -387,7 +391,6 @@
                     filtersContext.includeINat !== false
                         ? node.nSRankState
                         : node.nSRankStateNoINat}
-                {@const italicized = isItalicizedRank(node.taxonRank)}
                 {@const nextColor = taxaContext.getNextColor()}
 
                 <div
@@ -417,7 +420,7 @@
                             <div class="rank-circle taxon-icon icon">
                                 <NSCircle
                                     active={true}
-                                    rank={nSRank}
+                                    rank={nSRank ?? 'u'}
                                     level="s"
                                 />
                             </div>
@@ -465,7 +468,7 @@
                     )}
                     {@const isLastChild =
                         siblings.length &&
-                        siblings[siblings.length - 1].taxonID === node.taxonID}
+                        siblings[siblings.length - 1]?.taxonID === node.taxonID}
                     {#if isLastChild}
                         <div
                             class="vertical-line"
@@ -485,21 +488,43 @@
     </div>
     <div class="backbone-disclaimer">
         <InfoButton type="tooltip">
-            <span>
-                This taxonomic structure is a version of the Catalogue of Life
-                taxonomic backbone. For more information, see our
+            <div>
+                This taxonomic structure is derived from the Catalogue of Life
+                taxonomic backbone.
+            </div>
+            <div>
+                For more information, see our
                 <a
                     href="/about/txinverts#about-backbone-section"
                     target="_blank"
+                    onclick={(e) => {
+                        e.preventDefault();
+                        routerContext.navigate(
+                            '/about/txinverts#about-backbone-section'
+                        );
+                    }}
                 >
                     About Page
                 </a>.
-            </span>
+            </div>
+            {#if $datasetVersions && $datasetVersions?.['backbone']?.['doi']}
+                {@const backboneDOI = $datasetVersions?.['backbone']?.['doi']}
+                <div id="backbone-doi">
+                    <a href="https://doi.org/{backboneDOI}" target="_blank">
+                        DOI: {backboneDOI}
+                    </a>
+                </div>
+            {/if}
         </InfoButton>
     </div>
 </DefaultPage>
 
 <style>
+    #backbone-doi {
+        margin-top: 0.5rem;
+        font-size: 0.8rem;
+        font-weight: 400;
+    }
     .backbone-disclaimer {
         position: absolute;
         right: 0.25rem;
@@ -508,6 +533,7 @@
         transition: opacity 0.25s ease-in-out;
         height: 1rem;
         color: var(--text-default);
+        text-align: justify;
     }
     .backbone-disclaimer:hover {
         opacity: 1;

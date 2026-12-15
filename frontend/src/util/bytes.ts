@@ -23,7 +23,7 @@ export function getHumanReadableBytes(bytes: number): string {
         if (bytes < Math.pow(1000, i))
             return (
                 parseFloat((bytes / Math.pow(1024, i - 1)).toFixed(2)) +
-                sizes[i - 1]
+                sizes[i - 1]!
             );
     }
     return bytes.toString() + ' Bytes';

@@ -1,5 +1,5 @@
 // Types pertaining to API responses
-import type { components } from './schema';
+import { taxonomicRankValues, type components } from './schema';
 
 export type TaxonSearchSuggestion = NonNullable<
     components['schemas']['TaxonSuggestion']
@@ -17,6 +17,7 @@ export type NSMetrics = NonNullable<components['schemas']['NSMetrics']>;
 export type TaxonInfo = NonNullable<components['schemas']['TaxonInfo']>;
 
 export type TaxonomicRank = NonNullable<components['schemas']['TaxonomicRank']>;
+export const TAXON_RANK_ORDER = taxonomicRankValues;
 
 export type BackboneNode = NonNullable<components['schemas']['BackboneNode']>;
 
@@ -73,3 +74,5 @@ export type RangeExtentGeom =
     | components['schemas']['Polygon']
     | components['schemas']['MultiPolygon']
     | null;
+
+export type DatasetVersion = components['schemas']['DatasetVersionInfo'];

@@ -55,12 +55,12 @@ export const stringURLCodec = (
     defaultValue: string | null = null
 ): URLParamCodec<string | null> => ({
     toURL(value) {
-        if (value === null || value === defaultValue) return null; // omit defaults
+        if (value === null || value === defaultValue) return null; // Omit defaults
         return [value];
     },
     fromURL(values) {
         if (!values || values.length === 0) return defaultValue;
-        return values[0]; // just take the first
+        return values[0]; // Just take the first date
     },
 });
 
@@ -68,12 +68,13 @@ export const dateURLCodec = (
     defaultValue: Date | null = null
 ): URLParamCodec<Date | null> => ({
     toURL(value) {
-        if (value === null || value === defaultValue) return null; // omit defaults
+        if (value === null || value === defaultValue) return null; // Omit defaults
         return [value.toLocaleDateString()];
     },
     fromURL(values) {
-        if (!values || values.length === 0) return defaultValue;
-        return new Date(values[0]); // just take the first
+        const first = values?.[0]; // Just take the first date
+        if (!first) return defaultValue;
+        return new Date(first);
     },
 });
 

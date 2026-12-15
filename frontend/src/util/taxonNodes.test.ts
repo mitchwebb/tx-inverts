@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, test } from 'vitest';
-import type { BackboneNode, TaxonInfo } from '../types/api';
+import type { BackboneNode, TaxonomicRank } from '../types/api';
 import {
     getAllChildrenNodes,
     getNestedTree,
     getVisibleNodes,
 } from './taxonNodes';
-import type { TaxonomicRank } from '../types/taxa';
 
 // Tree structure:
 // root (1)

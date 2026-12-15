@@ -25,7 +25,7 @@ export function getTextColor(
             const parsedRGB = hexToRGB(bgColor);
             const colorStart = parsedRGB.indexOf('(');
             const colorEnd = bgColor.indexOf(')');
-            [r, g, b] = bgColor
+            [r = 0, g = 0, b = 0] = bgColor
                 .slice(colorStart + 1, colorEnd) // Get inner string
                 .split(',') // Split on commas
                 .map((v: string) => parseInt(v.trim())); // Trim spaces (if needed) and parse to int
