@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { onMount, type Component } from 'svelte';
+    import { onMount, tick, type Component } from 'svelte';
     import MapPage from './map/MapPage.svelte';
     import { getRouterContext } from '../contexts/routerContext';
     import RankingPage from './rankings/RankingsPage.svelte';
@@ -155,13 +155,20 @@
 
     function navigate(pathAndSearch: string, replace = false) {
         const newURL = new URL(pathAndSearch, window.location.origin);
-        const currentURLStr = routerContext.url.toString();
+        // Do nothing if receiving same URL
+        if (routerContext.url.toString() === newURL.toString()) return;
 
-        if (currentURLStr === newURL.toString()) return;
-
-        if (replace) window.history.replaceState(null, '', newURL.toString());
-        else window.history.pushState(null, '', newURL.toString());
+        if (replace) window.history.replaceState(null, '', newURL);
+        else window.history.pushState(null, '', newURL);
         routerContext.url = newURL;
+
+        // Scroll only on user-initiated navigations, not context-sync replaces
+        // Allows app to scroll to anchor while maintaining this navigate method
+        if (!replace && newURL.hash) {
+            tick().then(() => {
+                document.getElementById(decodeURIComponent(newURL.hash.slice(1)))?.scrollIntoView()
+            })
+        }
     }
 
     // Add navigate definition to routerContext

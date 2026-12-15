@@ -177,8 +177,9 @@
                 able to make a more informed start when determining which
                 species to examine more closely. Check out the <a
                     href="/about/txinverts"
+                    onclick={handlePageLink}
                 >
-                    about page
+                    About Page
                 </a> for more info on the data used to make these preliminary rankings.
             </p>
             <p>
