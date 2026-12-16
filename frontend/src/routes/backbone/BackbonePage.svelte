@@ -18,7 +18,6 @@
     } from '../../util/taxonNodes';
     import { getFiltersContext } from '../../contexts/filtersContext';
     import DefaultPage from '../../common/DefaultPage.svelte';
-    import { RANK_ORDER } from '../../types/taxa';
     import InfoButton from '../../common/InfoButton.svelte';
     import NameAndAuthorship from '../../common/NameAndAuthorship.svelte';
     import { getTooltipContext } from '../../contexts/tooltipContext';
@@ -27,7 +26,11 @@
     } from '../../common/CheckboxInput.svelte';
     import { toggleArrayValue } from '../../util/toggleArrayValue';
     import { sortRankOrder } from '../../util/backbone_util';
-    import type { BackboneNode, TaxonomicRank } from '../../types/api';
+    import {
+        TAXON_RANK_ORDER,
+        type BackboneNode,
+        type TaxonomicRank,
+    } from '../../types/api';
     import { defaultOpenTaxa } from '../../constants/backboneConstants';
     import { datasetVersions } from '../../contexts/DatasetVersions';
     import { getRouterContext } from '../../contexts/routerContext';
@@ -52,8 +55,12 @@
         'subspecies',
     ]);
 
+    // Derived rank order SORTED for ordered use
+    let sortedRanks = $derived(sortRankOrder([...allowedRanks]));
+
+    // Derive gridCols CSS from length of allowedRanks array
     let gridCols = $derived(
-        `repeat(${allowedRanks.length}, minmax(max-content, 1fr)`
+        `repeat(${allowedRanks.length}, minmax(max-content, 1fr))`
     );
 
     // Start openNodes using defaultOpenIDs (a list of taxonIDs)
@@ -83,7 +90,7 @@
             payload.value as TaxonomicRank,
             payload.checked
         );
-        allowedRanks = sortRankOrder(newArray);
+        allowedRanks = newArray;
     }
 
     function handleNodeClick(e: MouseEvent | KeyboardEvent) {
@@ -154,7 +161,7 @@
             // If the asked-for node represents a rank that is hidden, show this rank
             const taxonRank = currentNode.taxonRank;
             if (taxonRank && !allowedRanks.includes(taxonRank)) {
-                allowedRanks = sortRankOrder([...allowedRanks, taxonRank]);
+                allowedRanks = [...allowedRanks, taxonRank];
             }
             currentID = currentNode.parentNameUsageID;
         }
@@ -316,7 +323,7 @@
 
 {#snippet headerMenu()}
     <div>
-        {#each RANK_ORDER as rank}
+        {#each TAXON_RANK_ORDER as rank}
             <CheckboxInput
                 name={rank}
                 value={rank}
@@ -342,9 +349,9 @@
         onpointerdown={handleWindowDrag}
         onkeydown={null}
     >
-        {#each allowedRanks as rank, i}
+        {#each sortedRanks as rank, i}
             <!-- Flag last header for styling -->
-            {@const last = i == allowedRanks.length - 1}
+            {@const last = i == sortedRanks.length - 1}
             <div
                 class="taxon-rank-header grid-item"
                 class:last
@@ -374,12 +381,12 @@
                         ? visibleNodes[parentIndex]?.taxonRank
                         : null}
                 {@const parentCol = parentRank
-                    ? allowedRanks.indexOf(parentRank) + 1
+                    ? sortedRanks.indexOf(parentRank) + 1
                     : null}
                 <!-- Get current column -->
                 {@const nodeCol =
                     node.taxonRank !== null
-                        ? allowedRanks.indexOf(node.taxonRank) + 1
+                        ? sortedRanks.indexOf(node.taxonRank) + 1
                         : 0}
                 <!-- Find offset between current and parent -->
                 {@const offset = parentCol !== null ? nodeCol - parentCol : 0}
