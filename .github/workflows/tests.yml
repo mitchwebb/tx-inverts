@@ -39,7 +39,7 @@ jobs:
               with:
                   python-version: '3.13'
 
-            - run: pip install -r ./backend/github_requirements.txt
+            - run: pip install -r ./.github/github_requirements.txt
             - run: pytest ./backend
               env:
                   # GLOBAL APP
