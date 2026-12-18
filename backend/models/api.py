@@ -4,11 +4,10 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, alias_generators
 from typing import Literal, List
 
-# Literal type for possible NSRanks
-NSRank = Literal['x', 'h', '1', '2', '3', '4', '5', 'u']
+from backend.types.taxon import NSRank
 
 
-# Taxon Groups
+### Taxon Groups ###
 class SingleTaxonID(BaseModel):
     taxon_id: str | None
 
@@ -22,8 +21,8 @@ class TaxonFilters(BaseModel):
     ns_ranks: List[NSRank] | None = None
 
 
-# Params used to filter observation data
 class ObsCoreFilters(BaseModel):
+    """Core params used to filter observation data"""
     include_inat: bool | None = True
     date_start: str | None = None
     date_end: str | None = None
@@ -32,15 +31,17 @@ class ObsCoreFilters(BaseModel):
 
 
 class ObsDatasetFilter(BaseModel):
+    """Additional dataset filter for filtering observation data"""
     datasets: List[str] | None = None
 
 
-# Class for observations requests for multiple taxa
 class TaxaRequestParams(MultiTaxonIDs, TaxonFilters):
+    """Grouped class for observations requests for multiple taxa"""
     pass
 
 
 class TaxonRequestParams(SingleTaxonID, TaxonFilters):
+    """Grouped class for observations requests for single taxon"""
     pass
 
 
@@ -48,30 +49,26 @@ class ObsRequestParams(ObsCoreFilters, ObsDatasetFilter):
     pass
 
 
-# Class for observations request for multiple taxa
 class MultiTaxaObsRequestParams(TaxaRequestParams, ObsRequestParams):
+    """Class for observations request for multiple taxa"""
     pass
 
 
-# Class for observations request for a single taxon
 class SingleTaxonObsRequestParams(TaxonRequestParams, ObsRequestParams):
+    """Class for observations request for a single taxon"""
     pass
 
 
-# Params used to make download request queries
 class DownloadRequestParams(MultiTaxaObsRequestParams):
+    """Params used to make download request queries"""
     get_estimate: bool = False  # If true, trigger query size estimate
-
-
-class TextData(BaseModel):
-    text: str
 
 
 class ErrorResponse(BaseModel):
     detail: str
 
 
-# Regions
+### Regions ###
 class RegionInfo(BaseModel):
     model_config = ConfigDict(
         alias_generator=alias_generators.to_camel,
@@ -82,7 +79,7 @@ class RegionInfo(BaseModel):
     name: str
 
 
-# Datasets/Datasources
+### Datasets/Datasources ###
 class DatasetInfo(BaseModel):
     """Dataset key and title pair"""
     model_config = ConfigDict(
@@ -123,6 +120,7 @@ class MonthlyCount(BaseModel):
     count: int
 
 
+### Geo ###
 # Simple GeoJSON types that avoid the issues between geojson_pydantic types and openapi-typescript
 class Polygon(BaseModel):
     type: Literal['Polygon']
@@ -134,6 +132,7 @@ class MultiPolygon(BaseModel):
     coordinates: list[list[list[list[float]]]]
 
 
+### Dataset Versions ###
 class DatasetVersionInfo(BaseModel):
     model_config = ConfigDict(
         alias_generator=alias_generators.to_camel,

@@ -469,11 +469,11 @@ export interface components {
             taxonomicStatus: string | null;
             /** Nsrankstate */
             nSRankState?:
-                | ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u')
+                | ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u' | 'nr')
                 | null;
             /** Nsrankstatenoinat */
             nSRankStateNoINat?:
-                | ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u')
+                | ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u' | 'nr')
                 | null;
             /** Class */
             class?: string | null;
@@ -484,7 +484,10 @@ export interface components {
             /** Genericname */
             genericName: string | null;
         };
-        /** CountySuggestion */
+        /**
+         * CountySuggestion
+         * @description County information model
+         */
         CountySuggestion: {
             /**
              * Id
@@ -547,7 +550,10 @@ export interface components {
             /** Doi */
             doi: string;
         };
-        /** DownloadRequestParams */
+        /**
+         * DownloadRequestParams
+         * @description Params used to make download request queries
+         */
         DownloadRequestParams: {
             /** Datasets */
             datasets?: string[] | null;
@@ -567,7 +573,9 @@ export interface components {
             /** Taxon Rank */
             taxon_rank?: string | null;
             /** Ns Ranks */
-            ns_ranks?: ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u')[] | null;
+            ns_ranks?:
+                | ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u' | 'nr')[]
+                | null;
             /** Taxon Ids */
             taxon_ids: string[] | null;
             /**
@@ -601,7 +609,10 @@ export interface components {
             /** Coordinates */
             coordinates: number[][][][];
         };
-        /** MultiTaxaObsRequestParams */
+        /**
+         * MultiTaxaObsRequestParams
+         * @description Class for observations request for multiple taxa
+         */
         MultiTaxaObsRequestParams: {
             /** Datasets */
             datasets?: string[] | null;
@@ -621,7 +632,9 @@ export interface components {
             /** Taxon Rank */
             taxon_rank?: string | null;
             /** Ns Ranks */
-            ns_ranks?: ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u')[] | null;
+            ns_ranks?:
+                | ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u' | 'nr')[]
+                | null;
             /** Taxon Ids */
             taxon_ids: string[] | null;
         };
@@ -651,7 +664,10 @@ export interface components {
             /** Maxdate */
             maxDate: string | null;
         };
-        /** ParkSuggestion */
+        /**
+         * ParkSuggestion
+         * @description Park information model
+         */
         ParkSuggestion: {
             /**
              * Id
@@ -686,7 +702,10 @@ export interface components {
             /** Name */
             name: string;
         };
-        /** SingleTaxonObsRequestParams */
+        /**
+         * SingleTaxonObsRequestParams
+         * @description Class for observations request for a single taxon
+         */
         SingleTaxonObsRequestParams: {
             /** Datasets */
             datasets?: string[] | null;
@@ -706,7 +725,9 @@ export interface components {
             /** Taxon Rank */
             taxon_rank?: string | null;
             /** Ns Ranks */
-            ns_ranks?: ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u')[] | null;
+            ns_ranks?:
+                | ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u' | 'nr')[]
+                | null;
             /** Taxon Id */
             taxon_id: string | null;
         };
@@ -733,11 +754,11 @@ export interface components {
             taxonomicStatus: string | null;
             /** Nsrankstate */
             nSRankState?:
-                | ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u')
+                | ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u' | 'nr')
                 | null;
             /** Nsrankstatenoinat */
             nSRankStateNoINat?:
-                | ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u')
+                | ('x' | 'h' | '1' | '2' | '3' | '4' | '5' | 'u' | 'nr')
                 | null;
             /** Kingdom */
             kingdom: string | null;
@@ -776,7 +797,10 @@ export interface components {
             /** Taxonomicstatus */
             taxonomicStatus: string | null;
         };
-        /** @enum {string} */
+        /**
+         * TaxonomicRank
+         * @enum {string}
+         */
         TaxonomicRank:
             | 'kingdom'
             | 'phylum'
@@ -1349,25 +1373,25 @@ type ReadonlyArray<T> = [Exclude<T, undefined>] extends [unknown[]]
     : Readonly<Exclude<T, undefined>[]>;
 export const backboneNodeNSRankStateAnyOf0Values: ReadonlyArray<
     FlattenedDeepRequired<components>['schemas']['BackboneNode']['nSRankState']
-> = ['x', 'h', '1', '2', '3', '4', '5', 'u'];
+> = ['x', 'h', '1', '2', '3', '4', '5', 'u', 'nr'];
 export const backboneNodeNSRankStateNoINatAnyOf0Values: ReadonlyArray<
     FlattenedDeepRequired<components>['schemas']['BackboneNode']['nSRankStateNoINat']
-> = ['x', 'h', '1', '2', '3', '4', '5', 'u'];
+> = ['x', 'h', '1', '2', '3', '4', '5', 'u', 'nr'];
 export const downloadRequestParamsNs_ranksAnyOf0Values: ReadonlyArray<
     FlattenedDeepRequired<components>['schemas']['DownloadRequestParams']['ns_ranks']
-> = ['x', 'h', '1', '2', '3', '4', '5', 'u'];
+> = ['x', 'h', '1', '2', '3', '4', '5', 'u', 'nr'];
 export const multiTaxaObsRequestParamsNs_ranksAnyOf0Values: ReadonlyArray<
     FlattenedDeepRequired<components>['schemas']['MultiTaxaObsRequestParams']['ns_ranks']
-> = ['x', 'h', '1', '2', '3', '4', '5', 'u'];
+> = ['x', 'h', '1', '2', '3', '4', '5', 'u', 'nr'];
 export const singleTaxonObsRequestParamsNs_ranksAnyOf0Values: ReadonlyArray<
     FlattenedDeepRequired<components>['schemas']['SingleTaxonObsRequestParams']['ns_ranks']
-> = ['x', 'h', '1', '2', '3', '4', '5', 'u'];
+> = ['x', 'h', '1', '2', '3', '4', '5', 'u', 'nr'];
 export const taxonInfoNSRankStateAnyOf0Values: ReadonlyArray<
     FlattenedDeepRequired<components>['schemas']['TaxonInfo']['nSRankState']
-> = ['x', 'h', '1', '2', '3', '4', '5', 'u'];
+> = ['x', 'h', '1', '2', '3', '4', '5', 'u', 'nr'];
 export const taxonInfoNSRankStateNoINatAnyOf0Values: ReadonlyArray<
     FlattenedDeepRequired<components>['schemas']['TaxonInfo']['nSRankStateNoINat']
-> = ['x', 'h', '1', '2', '3', '4', '5', 'u'];
+> = ['x', 'h', '1', '2', '3', '4', '5', 'u', 'nr'];
 export const taxonomicRankValues: ReadonlyArray<
     FlattenedDeepRequired<components>['schemas']['TaxonomicRank']
 > = [

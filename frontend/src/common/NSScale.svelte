@@ -13,7 +13,7 @@
         activeRank?: NSRank;
     };
 
-    let { level, activeRank = null }: NSScaleProps = $props();
+    let { level, activeRank = 'nr' }: NSScaleProps = $props();
 
     const fullRanking = $derived(`${level}${activeRank}`);
 </script>

@@ -273,17 +273,21 @@
                 {/if}
             </div>
             {#if $datasetVersions?.['observations']?.['doi']}
-                <div id='gbif-observations-attribution'>
+                <div id="gbif-observations-attribution">
                     <div>Occurrence data derived from GBIF</div>
-                    <div>See 
-                        <a 
-                            href='/about/txinverts#about-our-data-section' 
-                            onclick={(e) => { 
-                                e.preventDefault(); 
-                                routerContext.navigate('/about/txinverts#about-our-data-section'); 
-                            }}>
-                                About Page
-                        </a> 
+                    <div>
+                        See
+                        <a
+                            href="/about/txinverts#about-our-data-section"
+                            onclick={(e) => {
+                                e.preventDefault();
+                                routerContext.navigate(
+                                    '/about/txinverts#about-our-data-section'
+                                );
+                            }}
+                        >
+                            About Page
+                        </a>
                         for more info
                     </div>
                 </div>
@@ -294,9 +298,9 @@
 
 <style>
     #gbif-observations-attribution {
-        margin-top: .5rem;
-        font-size: .8rem;
-        opacity: .8;
+        margin-top: 0.5rem;
+        font-size: 0.8rem;
+        opacity: 0.8;
     }
     #ns-metrics-section {
         display: flex;

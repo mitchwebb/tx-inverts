@@ -3,7 +3,7 @@ from typing import List
 
 from pydantic import BaseModel, ConfigDict, Field, alias_generators
 from backend.constants.taxa import TaxonomicRank
-from backend.models.api import NSRank
+from backend.types.taxon import NSRank
 
 
 class TaxonSuggestion(BaseModel):

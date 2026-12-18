@@ -1,5 +1,5 @@
 # GBIF downloads request body for all inverts from approved sources
-from backend.models.gbif import GBIFFormat
+from backend.types.gbif import GBIFFormat
 from datetime import date, datetime
 from typing import Literal
 

@@ -9,6 +9,7 @@ export const nSRankKey = [
     { rank: '4', color: '#006666', description: 'Apparently Secure' },
     { rank: '5', color: '#006666', description: 'Secure' },
     { rank: 'u', color: '#b3b3b3', description: 'Unrankable' },
+    { rank: 'nr', color: '#b3b3b3', description: 'Unranked' },
 ] as const;
 
 export const nSRanks = nSRankKey.map((rankItem) => rankItem.rank);
