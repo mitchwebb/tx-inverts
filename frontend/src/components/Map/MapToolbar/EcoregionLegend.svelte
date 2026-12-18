@@ -5,19 +5,19 @@
  -->
 
 <script lang="ts">
-    import type { CheckboxPayload } from '../../common/CheckboxInput.svelte';
+    import type { CheckboxPayload } from '../../../common/CheckboxInput.svelte';
     import {
         ecoregionsMap,
         type L3Ecoregion,
         type L4Ecoregion,
         type LegendFeatureValue,
-    } from '../../constants/mapLegendKeys';
-    import { getMapContext } from '../../contexts/mapContext';
+    } from '../../../constants/mapLegendKeys';
+    import { getMapContext } from '../../../contexts/mapContext';
     import type {
         StaticLayerGroupID,
         StaticMapLayerID,
-    } from '../../lib/map/mapLayers';
-    import { handleLayerToggle } from '../../util/handleMapLayerToggle';
+    } from '../../../lib/map/mapLayers';
+    import { handleLayerToggle } from '../../../util/handleMapLayerToggle';
     import MapLegendDisplay from './MapLegendDisplay.svelte';
     import MapLegendFoldout from './MapLegendFoldout.svelte';
 

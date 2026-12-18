@@ -10,7 +10,6 @@ import type {
     DatasourceMap,
     MonthlyCount,
     ObservationDate,
-    RawDateRange,
 } from '../types/api';
 import { serializeFilters } from '../util/requests';
 import { api } from './client';

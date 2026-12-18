@@ -9,12 +9,12 @@
         Color,
         LegendFeatureProperty,
         LegendFeatureValue,
-    } from '../../constants/mapLegendKeys';
-    import { getMapContext } from '../../contexts/mapContext';
+    } from '../../../constants/mapLegendKeys';
+    import { getMapContext } from '../../../contexts/mapContext';
     import type {
         StaticMapLayerSource,
         StaticMapSourceLayer,
-    } from '../../lib/map/mapLayers';
+    } from '../../../lib/map/mapLayers';
 
     type MapLegendProps = {
         targetProp: LegendFeatureProperty;

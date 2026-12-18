@@ -4,17 +4,17 @@
 -->
 <script lang="ts">
     import { fade } from 'svelte/transition';
-    import LayersIcon from '../../assets/LayersIcon.svelte';
-    import LoadingIcon from '../../assets/LoadingIcon.svelte';
-    import type { CheckboxPayload } from '../../common/CheckboxInput.svelte';
-    import ToolbarFoldoutButton from '../../common/ToolbarFoldoutButton.svelte';
-    import { TexasParksColorStops } from '../../constants/mapLegendKeys';
-    import { getMapContext } from '../../contexts/mapContext';
+    import LayersIcon from '../../../assets/LayersIcon.svelte';
+    import LoadingIcon from '../../../assets/LoadingIcon.svelte';
+    import type { CheckboxPayload } from '../../../common/CheckboxInput.svelte';
+    import ToolbarFoldoutButton from '../../../common/ToolbarFoldoutButton.svelte';
+    import { TexasParksColorStops } from '../../../constants/mapLegendKeys';
+    import { getMapContext } from '../../../contexts/mapContext';
     import type {
         StaticLayerGroupID,
         StaticMapLayerID,
-    } from '../../lib/map/mapLayers';
-    import { handleLayerToggle } from '../../util/handleMapLayerToggle';
+    } from '../../../lib/map/mapLayers';
+    import { handleLayerToggle } from '../../../util/handleMapLayerToggle';
     import EcoregionLegend from './EcoregionLegend.svelte';
     import MapLegendDisplay from './MapLegendDisplay.svelte';
     import MapLegendFoldout from './MapLegendFoldout.svelte';

@@ -8,14 +8,13 @@
     import {
         type StaticLayerGroupID,
         type StaticMapLayerID,
-    } from '../../lib/map/mapLayers';
-    import type { CheckboxPayload } from '../../common/CheckboxInput.svelte';
-    import { getMapContext } from '../../contexts/mapContext';
-    import CheckboxInput from '../../common/CheckboxInput.svelte';
-    import ChevronUp from '../../assets/ChevronUp.svelte';
-    import ChevronDown from '../../assets/ChevronDown.svelte';
+    } from '../../../lib/map/mapLayers';
+    import type { CheckboxPayload } from '../../../common/CheckboxInput.svelte';
+    import { getMapContext } from '../../../contexts/mapContext';
+    import CheckboxInput from '../../../common/CheckboxInput.svelte';
+    import ChevronUp from '../../../assets/ChevronUp.svelte';
+    import ChevronDown from '../../../assets/ChevronDown.svelte';
     import { slide } from 'svelte/transition';
-    import { stopPropagation } from 'svelte/legacy';
 
     type MapLegendFoldoutProps = {
         label: string;

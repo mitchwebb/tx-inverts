@@ -4,7 +4,7 @@
     - Includes map toolbar and sidebar
 -->
 <script lang="ts">
-    import MapToolbar from '../MapToolbar/MapToolbar.svelte';
+    import MapToolbar from '../Map/MapToolbar/MapToolbar.svelte';
     import DefaultPage from '../../common/DefaultPage.svelte';
 </script>
 
