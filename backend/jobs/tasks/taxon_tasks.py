@@ -6,7 +6,7 @@ from backend.data_util.download_large_file import download_large_file
 from backend.data_util.execute_psql_query import execute_psql_query
 from backend.data_util.extract_zip import extract_zip_files
 from backend.data_util.helpers import strip_dwc_column_names
-from backend.data_util.invasives_data import get_invasives_dataset, prep_invasives_dataset
+from backend.data_util.gbif.invasives_data import get_invasives_dataset, prep_invasives_dataset
 from backend.data_util.taxa_data import create_canonical_names, inverts_mask
 import backend.data_util.ranking as ns
 from backend.db.queries.meta_queries import BACKBONE_DATASET, retrieve_dataset_meta, store_doi
@@ -33,6 +33,7 @@ async def fill_invasives_table(conn: AsyncConnection, truncate: bool = False):
     new data to US_INVASIVES_TABLE.
     """
 
+    fp: str | None = None
     try:
         db_logger.info("Updating invasives table...")
         fp = await get_invasives_dataset()
@@ -73,6 +74,14 @@ async def fill_invasives_table(conn: AsyncConnection, truncate: bool = False):
         if conn is not None:
             await conn.rollback()
         raise e
+    finally:
+        if fp:
+            try:
+                os.remove(fp)
+            except FileNotFoundError:
+                pass
+            except OSError as e:
+                db_logger.warning(f"Failed to remove temp file {fp}: {e}")
 
 
 async def update_invasives(conn: AsyncConnection):
@@ -310,8 +319,14 @@ async def update_backbone(conn: AsyncConnection, force_update=False, chunk_size=
 
     finally:
         for fp in (taxon_fp, vernacular_fp):
-            if fp and os.path.exists(fp):
+            if not fp:
+                continue
+            try:
                 os.remove(fp)
+            except FileNotFoundError:
+                pass
+            except OSError as e:
+                db_logger.warning(f"Failed to remove temp file {fp}: {e}")
 
 
 async def _ensure_rank_columns(conn: AsyncConnection) -> None:
